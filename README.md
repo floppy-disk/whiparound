@@ -345,7 +345,7 @@ sport-specific number is a `Sport` field or a field of `Sport.params`; the pure 
 | `end_plays` | `End Period`, `End of Half`, `End of Game` | `Period End`, `End of Game` (play names sampled live 2026-11-02) |
 | `hop_break_types` | `Timeout`, `End Period`, `End of Half`, `End of Game` | `Stoppage`, `Period End`, `End of Game` |
 | `log_name`, `logo_file` | `cfb-changer.jsonl`, `assets/logo.png` | `nhl-changer.jsonl`, `assets/logo-nhl.png` |
-| `Params` overrides | none | `decided_wp` 0.99, `decided_min_margin` 2, `decided_margin_any` 4, `decided_margin_late` 3, `decided_late_s` 600, `lock_in_margin` 1, `shield_period` 3, `shield_margin` 1, `upset_period` 3, `upset_rank_gap` 6, `top_rank` 8, `both_ranked_rank` 4, `ranked_needs_both`, `hop_after_by_signal` `{score: 45, halftime: 0}`, `stop_resume_min_s` 120, `wp_model` `poisson` |
+| `Params` overrides | none | `decided_wp` 0.99, `decided_min_margin` 2, `decided_margin_any` 4, `decided_margin_late` 3, `decided_late_s` 600, `lock_in_margin` 1, `shield_period` 3, `shield_margin` 1, `upset_period` 3, `upset_rank_gap` 6, `top_rank` 8, `both_ranked_rank` 4, `ranked_needs_both`, `hop_after_by_signal` `{score: 45, halftime: 0}`, `wp_model` `poisson` |
 
 **NHL win probability (Poisson).** ESPN publishes none for hockey (`home_wp` is always absent), so with `wp_model="poisson"` and no
 ESPN figure `closeness` comes from `hockey_leader_wp(margin, seconds_left, lam_per_60)` in `leverage.py`. Each side expects
@@ -404,8 +404,8 @@ upset alert); when the break ends it re-ranks normally (no forced return). Deter
   a game is resumed once it is in play at least `stop_resume_min_s` (300 s) after the decider first saw its status say stop,
   and it stays resumed until the status no longer says stop, the game leaves the ranking, or it has not been in play for
   `stop_resume_lost_s` (240 s; one stray play late in a stop does not hold the changer on a halftime show, and a later play
-  makes it resumed again). The NHL profile uses `stop_resume_min_s` 120 s, because overtime after a tie at the buzzer starts
-  about two minutes into the stop. Before that, a play posted at the
+  makes it resumed again). Known limit: if ESPN's stop status persists through a hockey overtime while the changer is
+  elsewhere, it returns up to 300 s after the stop began. Before that, a play posted at the
   stop's start (the last play of the half, or one a little later) does not make it resumed. A decider that starts in the middle
   of a stop counts from its own start. The stop is certain, so this rule differs from the ad-break rule above. Wherever the
   tool would take the top pick because it has nothing to stay on (`initial`, `current_gone`, `final`, the free switch at

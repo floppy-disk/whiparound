@@ -39,8 +39,7 @@ All notable changes to this project are documented here. The format follows
   halftime. This also applies where the changer would otherwise take that game (start, game on screen gone or ended), and it
   happens on the first cycle ESPN's status says stop. A game is at its stop while the status says so and it has not resumed:
   ESPN posts the second-half kickoff as a play while the status still says halftime, so a game is resumed once it is in play
-  at least `stop_resume_min_s` (new `Params` field, 300 s; 120 s for the NHL, where overtime after a tie at the buzzer starts
-  about two minutes into the stop) after the stop began, until the status moves or it has not been in play for
+  at least `stop_resume_min_s` (new `Params` field, 300 s) after the stop began, until the status moves or it has not been in play for
   `stop_resume_lost_s` (new, 240 s), so one stray play does not hold the changer on a halftime show; the changer then
   returns to it once and does not hop away again. Where the changer has nothing to stay on and the top pick is at its stop,
   it takes the best other game in play, else the best other live game that is not at its stop, else the top pick; a locked-in

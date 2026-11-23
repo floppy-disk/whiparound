@@ -467,26 +467,51 @@ def test_a_gap_shorter_than_stop_resume_lost_s_after_the_kickoff_keeps_the_game_
         assert dec.pick.event_id == "1" and dec.reason == "still_best", n
 
 
-# -- hockey: the overtime after a tie at the buzzer ------------------------------------------------------------------------
-def test_the_nhl_profile_resumes_after_two_minutes_and_football_after_five():
-    from whiparound.sport import NCAAF, NHL
-    assert NHL.params.stop_resume_min_s == 120.0 and NCAAF.params.stop_resume_min_s == 300.0
-    assert NHL.params.stop_resume_lost_s == 240.0
-
-
-def test_nhl_the_changer_returns_to_a_tied_game_in_overtime_on_the_first_cycle_it_is_in_play_after_120_s(t0):
+# -- hockey ----------------------------------------------------------------------------------------------------------------
+def _nhl_games():
     from dataclasses import replace
     from whiparound.sport import NHL
     def nhl(eid, listed=False, **kw):
         g = replace(make_game(eid, home_wp=None, **kw), rules=NHL.rules)
         return score(g, make_channel(eid, home_team="Home", away_team=ND if listed else "Away"), [ND], {}, NHL.params)
-    stop = lambda: nhl("1", listed=True, status_type_id="22", period=3, clock_s=0.0, home_score=2, away_score=2)
-    third = lambda: nhl("2", period=1, clock_s=300.0)
-    d = Decider(NHL.params)
-    d.step(t0, [third()], {"2": PLAY})                                                  # the changer is on another game
-    dec = d.step(secs(t0, 700), [stop(), third()], {"1": IDLE, "2": PLAY})             # the buzzer, tied: the game is at its stop
-    assert dec.pick.event_id == "2" and dec.reason == "hop_hold" and d.waiting_on == "1"
-    dec = d.step(secs(t0, 790), [stop(), third()], {"1": PLAY, "2": PLAY})             # a play at +90 s: not yet
-    assert dec.pick.event_id == "2"
-    dec = d.step(secs(t0, 820), [stop(), third()], {"1": PLAY, "2": PLAY})             # +120 s: resumed, back
+    stop = lambda status="22": nhl("1", listed=True, status_type_id=status, period=3, clock_s=0.0, home_score=2, away_score=2)
+    return NHL.params, stop, lambda: nhl("2", period=1, clock_s=300.0)
+
+
+def test_the_nhl_profile_uses_the_default_resume_times():
+    from whiparound.sport import NCAAF, NHL
+    assert NHL.params.stop_resume_min_s == 300.0 == NCAAF.params.stop_resume_min_s
+    assert NHL.params.stop_resume_lost_s == 240.0
+
+
+def test_nhl_a_play_early_in_an_intermission_does_not_bring_the_changer_back(t0):
+    params, stop, third = _nhl_games()
+    d = Decider(params)
+    d.step(t0, [third()], {"2": PLAY})                                                   # the changer is on another game
+    dec = d.step(secs(t0, 700), [stop(), third()], {"1": IDLE, "2": PLAY})                # the intermission begins: hold
+    assert dec.reason == "hop_hold" and d.waiting_on == "1"
+    # a non-break play 60 s in is still fresh at +120 s and for 90 s after it
+    for at, in_play in ((760, True), (820, True), (850, True), (880, False), (940, False), (990, False)):
+        dec = d.step(secs(t0, at), [stop(), third()], {"1": PlayState(in_play, False), "2": PLAY})
+        assert dec.pick.event_id == "2" and not dec.switched, (at, dec.reason)
+    dec = d.step(secs(t0, 1000), [stop("2"), third()], {"1": IDLE, "2": PLAY})            # the status moves on: back
+    assert dec.pick.event_id == "1" and dec.reason == "hop_rerank"
+
+
+def test_nhl_overtime_after_a_tie_returns_300_s_into_the_stop_or_when_the_status_moves(t0):
+    """Known limit: if ESPN's stop status persists through overtime while the changer is elsewhere, it returns up to
+    300 s after the stop began."""
+    params, stop, third = _nhl_games()
+    d = Decider(params)
+    d.step(t0, [third()], {"2": PLAY})
+    d.step(secs(t0, 700), [stop(), third()], {"1": IDLE, "2": PLAY})
+    for at in (820, 880, 940, 990):                                                       # plays from +120 s, status still the stop
+        assert d.step(secs(t0, at), [stop(), third()], {"1": PLAY, "2": PLAY}).pick.event_id == "2", at
+    dec = d.step(secs(t0, 1000), [stop(), third()], {"1": PLAY, "2": PLAY})               # +300 s and in play
+    assert dec.reason == "hop_rerank" and dec.pick.event_id == "1"
+    d2 = Decider(params)
+    d2.step(t0, [third()], {"2": PLAY})
+    d2.step(secs(t0, 700), [stop(), third()], {"1": IDLE, "2": PLAY})
+    d2.step(secs(t0, 820), [stop(), third()], {"1": PLAY, "2": PLAY})
+    dec = d2.step(secs(t0, 880), [stop("2"), third()], {"1": PLAY, "2": PLAY})            # the status moves: at once
     assert dec.reason == "hop_rerank" and dec.pick.event_id == "1"
