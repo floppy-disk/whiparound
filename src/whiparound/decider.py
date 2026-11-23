@@ -23,6 +23,9 @@ class Decider:
         self.pin_until: datetime | None = None
         self.hopped_from: str | None = None   # set while on a break-hop destination (dwell and hysteresis do not apply)
         self.last_hop_at: datetime | None = None
+        # The game being waited out at its scheduled stop while the changer is elsewhere (set by _stop_hop). It outlives
+        # ad-break hops and re-ranks between other games; see step() for when it is cleared.
+        self.waiting_on: str | None = None
 
     def pin(self, event_id: str, until: datetime) -> None:
         self.pinned, self.pin_until = event_id, until
@@ -33,14 +36,16 @@ class Decider:
     def _take(self, pick: Scored | None, now: datetime, reason: str) -> Decision:
         prev = self.current
         if pick is None:
-            self.current, self.since, self.hopped_from = None, None, None
+            self.current, self.since, self.hopped_from, self.waiting_on = None, None, None, None
             return Decision(None, prev is not None, reason, prev)
         switched = pick.event_id != prev
         if switched:
             self.current, self.since = pick.event_id, now
             if not reason.startswith("hop"):
-                self.hopped_from = None
-        return Decision(pick, switched, reason, prev, reason in ("hop", "hop_rerank", "hop_stay"))
+                self.hopped_from, self.waiting_on = None, None
+            elif pick.event_id == self.waiting_on:
+                self.waiting_on = None
+        return Decision(pick, switched, reason, prev, reason in ("hop", "hop_rerank", "hop_stay", "hop_halftime"))
 
     def _hop_target(self, cur: Scored, ranked: list[Scored], play_state: dict[str, PlayState],
                     above_only: bool = False) -> Scored | None:
@@ -56,9 +61,40 @@ class Decider:
                 return s
         return None
 
+    def _stop_hop(self, now: datetime, cur_id: str | None, ranked: list[Scored],
+                  play_state: dict[str, PlayState]) -> Decision | None:
+        """The top pick is live and at its scheduled stop (halftime, an intermission) and the changer has nothing better
+        to stay on: take the best-ranked other game that is in play, whatever its tier, and wait out the top pick.
+        A game at its own stop is not a destination. A scheduled stop is certain, so `hop_min_interval_s` does not
+        gate this; it does count as a hop for the interval that gates ad-break hops."""
+        top = ranked[0] if ranked else None
+        if top is None or not (top.game.halftime and top.game.live):
+            return None
+        for s in ranked:
+            ps = play_state.get(s.event_id)
+            if s.event_id != cur_id and s.game.live and not s.game.halftime and ps is not None and ps.in_play:
+                self.hopped_from = self.waiting_on = top.event_id
+                self.last_hop_at = now
+                return self._take(s, now, "hop_halftime")
+        return None
+
+    def _take_top(self, now: datetime, ranked: list[Scored], reason: str, cur_id: str | None,
+                  play_state: dict[str, PlayState] | None, stop_hop: bool = True) -> Decision:
+        """Take the top pick because there is nothing to stay on, unless it is at its scheduled stop and another game
+        is in play (then that game, `hop_halftime`)."""
+        if not ranked:
+            return self._take(None, now, "nothing_live")
+        if stop_hop and play_state is not None:
+            hop = self._stop_hop(now, cur_id, ranked, play_state)
+            if hop is not None:
+                return hop
+        return self._take(ranked[0], now, reason)
+
     def step(self, now: datetime, ranked: list[Scored], play_state: dict[str, PlayState] | None = None) -> Decision:
         by_id = {s.event_id: s for s in ranked}
         top = ranked[0] if ranked else None
+        if self.waiting_on is not None and self.waiting_on not in by_id:
+            self.waiting_on = None    # the game waited on has ended or left the list
 
         if self.pinned is not None:
             if self.pin_until is not None and now >= self.pin_until:
@@ -67,21 +103,33 @@ class Decider:
                 return self._take(by_id[self.pinned], now, "pinned")
 
         if self.current is None:
-            return self._take(top, now, "initial" if top else "nothing_live")
+            return self._take_top(now, ranked, "initial", None, play_state)
         cur = by_id.get(self.current)
         if cur is None:
-            return self._take(top, now, "current_gone" if top else "nothing_live")
+            return self._take_top(now, ranked, "current_gone", self.current, play_state)
         on_top = top is None or top.event_id == cur.event_id
+        if on_top:
+            self.waiting_on = None    # the game on screen is the top pick
+
+        locked = (cur.game.period >= cur.game.rules.regulation_periods and seconds_remaining(cur.game) < self.p.lock_in_s
+                  and cur.game.margin <= self.p.lock_in_margin)
 
         if not on_top:
             if cur.game.state == "post":
-                return self._take(top, now, "final")
+                return self._take_top(now, ranked, "final", cur.event_id, play_state)
             if cur.game.halftime:
-                return self._take(top, now, "halftime")
+                # If the top pick is itself at its stop, a game in play is better than waiting for it (lock-in
+                # suppresses only this new hop, so the result is then what it was before).
+                return self._take_top(now, ranked, "halftime", cur.event_id, play_state, stop_hop=not locked)
 
-        if (cur.game.period >= cur.game.rules.regulation_periods and seconds_remaining(cur.game) < self.p.lock_in_s
-                and cur.game.margin <= self.p.lock_in_margin):
+        if locked:
             return self._take(cur, now, "still_best" if on_top else "lock_in")
+
+        # After lock-in, before the ad-break hop (at halftime the runner also flags the game on screen as in a break).
+        if play_state is not None and on_top and cur.game.halftime and cur.game.live:
+            hop = self._stop_hop(now, cur.event_id, ranked, play_state)
+            if hop is not None:
+                return hop
 
         if play_state is not None:
             ps_cur = play_state.get(cur.event_id)
@@ -91,6 +139,8 @@ class Decider:
                 dest = self._hop_target(cur, ranked, play_state)
                 if dest is not None:
                     self.hopped_from = None if dest.event_id == top.event_id else cur.event_id
+                    if dest.event_id == top.event_id:
+                        self.waiting_on = None
                     self.last_hop_at = now
                     return self._take(dest, now, "hop")
             if self.hopped_from is not None:
@@ -103,9 +153,15 @@ class Decider:
                     # While on a hop destination: move up to the best in-play game ranked above the current one
                     # (the top pick when it is in play, else e.g. an upset alert that woke up). 2026-10-17 21:40Z.
                     better = self._hop_target(cur, ranked, play_state, above_only=True)
+                    # The game waited out at its scheduled stop returns as soon as ESPN's status moves on, without
+                    # waiting for its first play (a kickoff or face-off is not missed), if it is live and ranks higher.
+                    left = by_id.get(self.waiting_on) if self.waiting_on is not None else None
+                    if left is not None and left.game.live and not left.game.halftime and ranked.index(left) < ranked.index(cur):
+                        if better is None or ranked.index(left) < ranked.index(better):
+                            better = left
                     if better is not None:
                         if better.event_id == top.event_id:
-                            self.hopped_from = None  # taking the top pick ends the hop
+                            self.hopped_from, self.waiting_on = None, None  # taking the top pick ends the hop
                         return self._take(better, now, "hop_rerank")
                     return self._take(cur, now, "hop_hold")
 

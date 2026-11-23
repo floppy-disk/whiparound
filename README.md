@@ -202,8 +202,9 @@ Each cycle (60 s):
 3. Every live game that has a channel is scored: **tier** (listed, ranked, other; a *decided* game drops to other), then
    **leverage** inside the tier.
 4. The decision runs on a snapshot `DELAY_S` old. Rules in order: a pin overrides everything; when the current game has ended
-   or is at its scheduled stop (halftime; the NHL's intermissions) and is not the top pick, switch freely; lock-in; break hop
-   (below); dwell; then hysteresis.
+   or is at its scheduled stop (halftime; the NHL's intermissions) and is not the top pick, switch freely (to the top pick, or,
+   when the top pick is itself at its stop, to the best other game in play); lock-in; at its scheduled stop and on top, hop to
+   the best other game in play, any tier (see Break hop); break hop (below); dwell; then hysteresis.
 5. One `cycle` line is logged. On a switch, unless `DRY_RUN=1`: set the changer channel's streams to the pick's event-channel
    streams (a stream that failed over recently goes last), and if the channel is running, `POST /proxy/ts/change_stream` so the
    viewer's connection survives. Post to Discord.
@@ -324,6 +325,20 @@ upset alert); when the break ends it re-ranks normally (no forced return). Deter
   dwell and hysteresis do not apply: the best in-play game ranked above the current one is taken (`hop_rerank`; taking the top
   pick ends the hop); otherwise it holds (`hop_hold`). A destination that goes to a break hops again, subject to the interval.
   Any ordinary switch ends the hop.
+- **Hop at a scheduled stop** (reason `hop_halftime`; football halftime, hockey intermission: ESPN status equal to the sport's
+  `break_status_id`). The stop is certain, so this rule differs from the ad-break rule above. Wherever the tool would take the
+  top pick because it has nothing to stay on (`initial`, `current_gone`, `final`, the free switch at halftime) or is on the top
+  pick and the top pick is live and at its stop, it takes instead the best-ranked other game that is in play (live, not itself
+  at its stop), whatever its tier, so a listed team's game no longer sits through its own halftime. Game ended, destination
+  gone: ESPN's finished games are not ranked, so the case arrives as `current_gone`. If the top pick is not at its stop,
+  nothing changes. If no other game is in play, nothing changes. `hop_min_interval_s` does not gate it, but it sets
+  `last_hop_at`, so an ad-break hop cannot follow within the interval. Lock-in is checked first and keeps its place. It is
+  always on, in both sports; there is no setting. The top pick is then remembered as the game waited on (`Decider.waiting_on`).
+  The memory survives ad-break hops and re-ranks between other games. The game waited on is taken back (reason
+  `hop_rerank`, after `hop_min_stay_s`) on its first play, or as soon as ESPN reports it live and no longer at its stop, if it
+  ranks above the current game. The memory is cleared when the changer arrives at that game or at the top pick, on any ordinary
+  switch, when nothing is live, and when that game leaves the ranked list. The ad-break rule is unchanged for every hop that is
+  not at a scheduled stop.
 - The `cycle` log line carries `hop: {current_in_break, in_play (top 5), hopped_from}`. Params: `hop_in_play_s`, `hop_after_s`,
   `hop_after_by_signal`, `hop_min_interval_s`, `hop_min_stay_s`, `hop_break_types` (`PlayState` is the per-game input to
   `Decider.step`).

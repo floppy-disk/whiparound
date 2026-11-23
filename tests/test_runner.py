@@ -191,6 +191,68 @@ def test_break_hop_end_to_end_and_cycle_hop_field(tmp_path, t0):
     assert sw["event"] == "switch" and sw["reason"] == "hop"
 
 
+def test_halftime_hop_end_to_end_logs_the_reason_and_the_same_hop_field(tmp_path, t0, monkeypatch):
+    posted = []
+    monkeypatch.setattr("whiparound.runner.discord_post", lambda http, hook, text: posted.append(text))
+    espn = FakeEspn()   # game 1: the listed team (tier 0); game 2: unranked (tier 2)
+    espn.games = [make_game("1", period=2, home_wp=0.5, last_play_id="p1"),
+                  make_game("2", period=2, home_wp=0.6, home_id="x", last_play_id="q1")]
+    r = make_runner(tmp_path, espn)
+    r.webhook = "https://example.invalid/hook"
+    r.cycle(t0)
+    assert r.decider.current == "1"
+    espn.games = [make_game("1", status_type_id="23", period=2, clock_s=0.0, home_wp=None, last_play_id="p2",
+                            last_play_type="End of Half"),
+                  make_game("2", period=2, home_wp=0.6, home_id="x", last_play_id="q2")]
+    r.cycle(t0 + timedelta(seconds=60))
+    cyc = [e for e in read_log(tmp_path) if e["event"] == "cycle"][-1]
+    assert cyc["reason"] == "hop_halftime" and cyc["switched"] and cyc["pick"]["event_id"] == "2"
+    assert cyc["hop"] == {"current_in_break": True, "in_play": ["2"], "hopped_from": "1"}
+    sw = read_log(tmp_path)[-1]
+    assert sw["event"] == "switch" and sw["reason"] == "hop_halftime" and sw["to"] == "2" and sw["previous"] == "1"
+    assert "hop_halftime" in posted[-1] and posted[-1].endswith("[dry run]")
+    # the second half starts: the listed game plays again and the changer goes back to it
+    espn.games = [make_game("1", period=3, clock_s=900.0, home_wp=0.5, last_play_id="p3"),
+                  make_game("2", period=2, home_wp=0.6, home_id="x", last_play_id="q3")]
+    r.cycle(t0 + timedelta(seconds=200))
+    cyc = [e for e in read_log(tmp_path) if e["event"] == "cycle"][-1]
+    assert cyc["reason"] == "hop_rerank" and cyc["pick"]["event_id"] == "1" and cyc["hop"]["hopped_from"] is None
+
+
+class ThreeChannelTeamarr(FakeTeamarr):
+    def managed(self):
+        return super().managed() + [{"event_id": "3", "league": "college-football", "dispatcharr_channel_id": 1003,
+                                     "tvg_id": "teamarr-event-3", "home_team": "Z", "away_team": "W",
+                                     "channel_name": "W vs Z"}]
+
+
+def test_a_hop_destination_that_ends_while_the_listed_game_is_at_halftime_goes_to_a_third_game(tmp_path, t0):
+    """The runner never gives the decider a finished game (rank_candidates drops it): the destination just goes
+    missing, current_gone, and the top pick is the listed game still at its halftime."""
+    espn = FakeEspn()
+    r = make_runner(tmp_path, espn)
+    r.teamarr = ThreeChannelTeamarr()
+    espn.games = [make_game("1", period=2, home_wp=0.5, last_play_id="p1"),
+                  make_game("2", period=2, home_wp=0.6, home_id="x", last_play_id="q1"),
+                  make_game("3", period=2, home_wp=0.9, home_id="z", last_play_id="r1")]
+    r.cycle(t0)
+    assert r.decider.current == "1"
+    half = dict(status_type_id="23", period=2, clock_s=0.0, home_wp=None, last_play_id="p2", last_play_type="End of Half")
+    espn.games = [make_game("1", **half),
+                  make_game("2", period=2, home_wp=0.6, home_id="x", last_play_id="q2"),
+                  make_game("3", period=2, home_wp=0.9, home_id="z", last_play_id="r2")]
+    r.cycle(t0 + timedelta(seconds=60))
+    assert r.decider.current == "2"
+    espn.games = [make_game("1", **half),
+                  make_game("2", state="post", status_type_id="3", period=4, clock_s=0.0, home_wp=None, home_id="x",
+                            last_play_id="q3"),
+                  make_game("3", period=2, home_wp=0.9, home_id="z", last_play_id="r3")]
+    r.cycle(t0 + timedelta(seconds=120))
+    shown = [e["to"] for e in read_log(tmp_path) if e["event"] == "switch"]
+    assert shown == ["1", "2", "3"]                       # never back to the listed game at its halftime
+    assert [e for e in read_log(tmp_path) if e["event"] == "cycle"][-1]["reason"] == "hop_halftime"
+
+
 def test_cadence_follows_candidates_and_logs_the_flip(tmp_path, t0):
     espn = FakeEspn()
     espn.games = []

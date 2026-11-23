@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
+### Changed
+
+- At a scheduled stop (football halftime, hockey intermission) the changer now leaves for the best other game in play,
+  whatever its tier, with the new reason `hop_halftime`; before, a listed team's game stayed on screen through its whole
+  halftime. This also applies where the changer would otherwise take that game (start, game on screen gone or ended). The game
+  waited on is taken back on its first play or when ESPN's status moves on, also after ad-break hops in between. Ad-break
+  hops are unchanged, and there is no new setting.
+
 ## 0.1.0 - first public release
 
 First public release. It is 0.x on purpose: the ESPN endpoints it reads are undocumented, and the NHL model is new.
