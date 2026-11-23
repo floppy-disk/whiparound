@@ -5,9 +5,21 @@ from dataclasses import asdict, dataclass, field
 
 from .docket import Channel
 from .espn import Game
+from .conferences import DEFAULT_HEAD_START, ONLY_LISTED, PREFER_CLOSE_GAME, PREFER_CONFERENCE
+from .preferences import DEFAULT_ORDER
 
+# The numbering with PREFERENCE_ORDER unset (the numbers in older logs). The code derives the live numbering from
+# `Params.levels`; these three are only the default case, kept as names for it.
 TIER_LISTED, TIER_RANKED, TIER_REST = 0, 1, 2
-TIER_WORDS = {TIER_LISTED: "listed team", TIER_RANKED: "ranked", TIER_REST: "other"}
+
+# The words of a level, as the `tier_word` log field and the Discord text say them. The rest is "other".
+LEVEL_WORDS = {"listed_teams": "listed team", "ranked_teams": "ranked", "upsets": "upset",
+               "listed_conferences": "listed conference"}
+# Levels that are always active when team weighting is on; `listed_conferences` joins them only through
+# `Params.conference_level` (conferences listed, a preference that makes it a level).
+ACTIVE_WORDS = ("listed_teams", "ranked_teams", "upsets")
+# What the numbering is when team weighting is off: the two always-active levels, so "other" stays 2 as it was.
+BASE_LEVELS = ("listed_teams", "ranked_teams")
 
 
 @dataclass(frozen=True)
@@ -33,9 +45,18 @@ class Params:
     # TEAM_WEIGHTING=0: the listed teams and the ranks count for nothing. Every game is tier REST with no listed index, no
     # both-ranked bonus and no upset alert; the late-close shield then protects any close, undecided late game.
     team_weighting: bool = True
+    # PREFERENCE_ORDER, parsed (preferences.py): the order of the words that make a level. `upsets` is in it only if it
+    # was written; `()` is `none`. A tuple of str, so `params_dict` stays JSON-safe. Read through `levels`, not directly.
+    preference_order: tuple[str, ...] = DEFAULT_ORDER
     # USE_RANKS=0 (the human, 2026-11-03): the AP poll / playoff spots count for nothing — no "ranked" tier, no both-ranked
     # bonus, no upset alert — while the listed teams still do. The standings are still read for the NHL scoring rate.
     use_ranks: bool = True
+    # LISTED_CONFERENCES (college football only; `runner.configure_params` leaves it () for hockey and for `none`):
+    # ESPN conference ids, as strings. () = the feature is off and nothing below is read.
+    conferences: tuple[str, ...] = ()
+    conference_preference: str = PREFER_CONFERENCE      # prefer_conference | prefer_close_game | only_listed
+    conference_head_start: float = DEFAULT_HEAD_START   # prefer_close_game only: leverage added at count 2, half at count 1
+    both_conference_bonus: float = 0.15                 # prefer_conference / only_listed: added when both teams are listed
     dwell_s: float = 600.0
     hysteresis: float = 0.15
     lock_in_s: float = 180.0
@@ -57,6 +78,34 @@ class Params:
     # Per-signal wait before a play gap counts as a break (a score is followed by the PAT and kickoff before the ad).
     hop_after_by_signal: dict = field(default_factory=lambda: {"score": 75.0, "halftime": 0.0})
     hop_break_types: tuple[str, ...] = ("Timeout", "End Period", "End of Half", "End of Game")
+
+    @property
+    def conference_level(self) -> bool:
+        """`listed_conferences` is a level: conferences are listed, the preference is `prefer_conference` or
+        `only_listed` (not `prefer_close_game`, which only adds leverage), and team weighting is on."""
+        return self.team_weighting and bool(self.conferences) and self.conference_preference in (PREFER_CONFERENCE, ONLY_LISTED)
+
+    @property
+    def levels(self) -> tuple[str, ...]:
+        """The active words in order; a game's `tier` is its position here, and `rest_tier` (= len) is "everyone else".
+        With team weighting off the numbering is the default one, so "other" stays 2."""
+        if not self.team_weighting:
+            return BASE_LEVELS
+        active = ACTIVE_WORDS + (("listed_conferences",) if self.conference_level else ())
+        return tuple(w for w in self.preference_order if w in active)
+
+    @property
+    def rest_tier(self) -> int:
+        return len(self.levels)
+
+    @property
+    def upsets_active(self) -> bool:
+        """`upsets` was written in the order: an upset may cut in on the dwell (decider.py)."""
+        return self.team_weighting and "upsets" in self.preference_order
+
+    def tier_word(self, t: int) -> str:
+        levels = self.levels
+        return LEVEL_WORDS[levels[t]] if 0 <= t < len(levels) else "other"
 
 
 @dataclass(frozen=True)
@@ -84,12 +133,15 @@ class Scored:
         return self.game.event_id
 
 
-def late_close(g: Game, game_tier: int, p: Params) -> bool:
-    """Listed or ranked, in the last period or overtime, within one score (a decided game is already tier REST): the shield.
-    With team weighting off every game is tier REST, so the tier test is replaced by the one thing it also did: a decided
+def late_close(g: Game, game_tier: int, p: Params, eligible: bool | None = None) -> bool:
+    """Listed or ranked, in the last period or overtime, within one score (a decided game is not): the shield.
+    `eligible` says whether the game has a listed team or passes `tier_ranked` (and is undecided); `score` computes it
+    from the game, so the order of preferences cannot move it. Without it, the level stands in: any level but "other".
+    With team weighting off every game is "other", so the test is replaced by the one thing it also did: a decided
     game is not shielded."""
-    wanted = game_tier != TIER_REST if p.team_weighting else not decided(g, p)
-    return (wanted and g.state == "in" and not g.halftime and g.period >= p.shield_period
+    if eligible is None:
+        eligible = game_tier != p.rest_tier if p.team_weighting else not decided(g, p)
+    return (eligible and g.state == "in" and not g.halftime and g.period >= p.shield_period
             and g.margin <= p.shield_margin)
 
 
@@ -217,6 +269,14 @@ def upset(g: Game, ranks: dict[str, int], p: Params) -> bool:
     return fav.score < other.score
 
 
+def conference_count(g: Game, p: Params) -> int:
+    """How many of the game's two teams are in a listed conference (0, 1 or 2). Two different listed conferences count 2,
+    as two teams of one do. 0 when nothing is listed, weighting is off, or ESPN gave no conference id."""
+    if not p.team_weighting or not p.conferences:
+        return 0
+    return (g.home.conference_id in p.conferences) + (g.away.conference_id in p.conferences)
+
+
 def leverage(g: Game, ranks: dict[str, int], p: Params) -> float:
     value = closeness(g, p) * (p.base_weight + (1.0 - p.base_weight) * progress(g))
     if both_ranked(g, ranks, p):
@@ -225,6 +285,12 @@ def leverage(g: Game, ranks: dict[str, int], p: Params) -> float:
         value += p.overtime_bonus
     if upset(g, ranks, p):
         value += p.upset_bonus
+    count = conference_count(g, p)
+    if count:
+        if p.conference_preference == PREFER_CLOSE_GAME:
+            value += p.conference_head_start * count / 2      # the whole head start at count 2, half at count 1
+        elif count == 2:
+            value += p.both_conference_bonus
     return round(value, 4)
 
 
@@ -250,14 +316,37 @@ def listed_index(ch: Channel, listed: list[str], p: Params | None = None) -> int
     return best
 
 
+def _qualifies(word: str, g: Game, ch: Channel, listed: list[str], ranks: dict[str, int], p: Params) -> bool:
+    if word == "listed_teams":
+        return listed_index(ch, listed, p) < len(listed)
+    if word == "ranked_teams":
+        return tier_ranked(g, ranks, p)
+    if word == "upsets":
+        return upset(g, ranks, p)
+    if word == "listed_conferences":
+        return conference_count(g, p) >= 1
+    return False
+
+
 def tier(g: Game, ch: Channel, listed: list[str], ranks: dict[str, int], p: Params) -> int:
+    """The game's level: its position in `p.levels` of the first word it qualifies for; a decided game, or one that
+    qualifies for none, is `p.rest_tier`. With nothing set: 0 listed, 1 ranked, 2 other."""
+    if not p.team_weighting or decided(g, p):
+        return p.rest_tier
+    for i, word in enumerate(p.levels):
+        if _qualifies(word, g, ch, listed, ranks, p):
+            return i
+    return p.rest_tier
+
+
+def shield_eligible(g: Game, ch: Channel, listed: list[str], ranks: dict[str, int], p: Params) -> bool:
+    """Undecided, and a listed team plays or `tier_ranked` passes: the same under every order. Never an upset or a
+    conference alone."""
     if decided(g, p):
-        return TIER_REST
-    if listed_index(ch, listed, p) < len(listed):
-        return TIER_LISTED
-    if tier_ranked(g, ranks, p):
-        return TIER_RANKED
-    return TIER_REST
+        return False
+    if not p.team_weighting:
+        return True
+    return _qualifies("listed_teams", g, ch, listed, ranks, p) or _qualifies("ranked_teams", g, ch, listed, ranks, p)
 
 
 def score(g: Game, ch: Channel, listed: list[str], ranks: dict[str, int], p: Params) -> Scored:
@@ -271,14 +360,33 @@ def score(g: Game, ch: Channel, listed: list[str], ranks: dict[str, int], p: Par
         progress=round(progress(g), 4),
         decided=decided(g, p),
         listed_index=listed_index(ch, listed, p),
-        shielded=late_close(g, t, p),
+        shielded=late_close(g, t, p, shield_eligible(g, ch, listed, ranks, p)),
         upset=upset(g, ranks, p),
         inputs={
             "home_wp": home_wp, "wp_source": wp_source, "wp_carried": g.wp_carried, "margin": g.margin, "period": g.period, "clock_s": g.clock_s,
             "seconds_left": seconds_remaining(g), "home_rank": _rank(g.home, ranks, p), "away_rank": _rank(g.away, ranks, p),
             "home_score": g.home.score, "away_score": g.away.score, "state": g.state, "halftime": g.halftime,
+            "listed_conference_teams": conference_count(g, p),
+            "home_conf": g.home.conference_id, "away_conf": g.away.conference_id,
+            "home_record": g.home.record, "away_record": g.away.record,
         },
     )
+
+
+def only_listed_filter(scored: list[Scored], listed: list[str], p: Params) -> list[Scored]:
+    """CONFERENCE_PREFERENCE=only_listed. A holder is a live game (every candidate has a channel) with a listed team or a
+    listed-conference team that is not at its scheduled stop. While one exists, every game with neither is dropped,
+    decided or not; decided games that have either stay. With no holder everything stays, which is the fallback and is
+    why a listed game at its stop lets the halftime hop go elsewhere."""
+    if p.conference_preference != ONLY_LISTED or not p.conferences or not p.team_weighting:
+        return scored
+
+    def claim(s: Scored) -> bool:
+        return s.listed_index < len(listed) or conference_count(s.game, p) > 0
+
+    if not any(claim(s) and not s.game.halftime for s in scored):
+        return scored
+    return [s for s in scored if claim(s)]
 
 
 def rank_candidates(games: list[Game], docket: dict[str, Channel], listed: list[str], ranks: dict[str, int],
@@ -290,6 +398,7 @@ def rank_candidates(games: list[Game], docket: dict[str, Channel], listed: list[
         if ch is None or not g.live:
             continue
         out.append(score(g, ch, listed, ranks, p))
+    out = only_listed_filter(out, listed, p)
     out.sort(key=lambda s: (0 if s.shielded else 1, s.tier, -s.leverage, s.listed_index, s.event_id))
     return out
 

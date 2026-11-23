@@ -1,0 +1,402 @@
+{
+ "_source": "ESPN college-football scoreboard, groups=80, dates 20261121 (final) and 20261128 (pre-game), fetched 2026-11-22; trimmed to the fields the parser reads plus conferenceId, records and groups",
+ "events": [
+  {
+   "id": "401856753",
+   "name": "Georgia Bulldogs at South Carolina Gamecocks",
+   "shortName": "UGA @ SC",
+   "date": "2026-11-22T00:30Z",
+   "status": {
+    "clock": 0.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "conferenceCompetition": true,
+     "groups": {
+      "id": "8",
+      "name": "Southeastern Conference",
+      "shortName": "SEC",
+      "isConference": true
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "6",
+       "curatedRank": {
+        "current": 21
+       },
+       "team": {
+        "id": "2579",
+        "abbreviation": "SC",
+        "displayName": "South Carolina Gamecocks",
+        "conferenceId": "8"
+       },
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "Game",
+         "type": "total",
+         "summary": "6-5"
+        },
+        {
+         "name": "Home",
+         "type": "home",
+         "summary": "4-3"
+        },
+        {
+         "name": "Road",
+         "type": "road",
+         "summary": "2-2"
+        },
+        {
+         "name": "vs. Conf.",
+         "type": "vsconf",
+         "summary": "4-5"
+        }
+       ]
+      },
+      {
+       "homeAway": "away",
+       "score": "34",
+       "curatedRank": {
+        "current": 1
+       },
+       "team": {
+        "id": "61",
+        "abbreviation": "UGA",
+        "displayName": "Georgia Bulldogs",
+        "conferenceId": "8"
+       },
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "Game",
+         "type": "total",
+         "summary": "10-1"
+        },
+        {
+         "name": "Home",
+         "type": "home",
+         "summary": "5-1"
+        },
+        {
+         "name": "Road",
+         "type": "road",
+         "summary": "4-0"
+        },
+        {
+         "name": "vs. Conf.",
+         "type": "vsconf",
+         "summary": "8-1"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401856746",
+   "name": "Chattanooga Mocs at Alabama Crimson Tide",
+   "shortName": "UTC @ ALA",
+   "date": "2026-11-21T19:00Z",
+   "status": {
+    "clock": 0.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "conferenceCompetition": false,
+     "groups": null,
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "47",
+       "curatedRank": {
+        "current": 3
+       },
+       "team": {
+        "id": "333",
+        "abbreviation": "ALA",
+        "displayName": "Alabama Crimson Tide",
+        "conferenceId": "8"
+       },
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "Game",
+         "type": "total",
+         "summary": "9-2"
+        },
+        {
+         "name": "Home",
+         "type": "home",
+         "summary": "5-1"
+        },
+        {
+         "name": "Road",
+         "type": "road",
+         "summary": "4-1"
+        },
+        {
+         "name": "vs. Conf.",
+         "type": "vsconf",
+         "summary": "6-2"
+        }
+       ]
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "id": "236",
+        "abbreviation": "UTC",
+        "displayName": "Chattanooga Mocs",
+        "conferenceId": "29"
+       },
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "Game",
+         "type": "total",
+         "summary": "7-5"
+        },
+        {
+         "name": "Home",
+         "type": "home",
+         "summary": "3-2"
+        },
+        {
+         "name": "Road",
+         "type": "road",
+         "summary": "4-3"
+        },
+        {
+         "name": "vs. Conf.",
+         "type": "vsconf",
+         "summary": "6-2"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401856761",
+   "name": "Louisville Cardinals at Kentucky Wildcats",
+   "shortName": "LOU @ UK",
+   "date": "2026-11-28T17:00Z",
+   "status": {
+    "clock": 0.0,
+    "period": 0,
+    "type": {
+     "id": "1",
+     "name": "STATUS_SCHEDULED",
+     "state": "pre"
+    }
+   },
+   "competitions": [
+    {
+     "conferenceCompetition": false,
+     "groups": null,
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "curatedRank": {
+        "current": 16
+       },
+       "team": {
+        "id": "96",
+        "abbreviation": "UK",
+        "displayName": "Kentucky Wildcats",
+        "conferenceId": "8"
+       },
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "overall",
+         "type": "total",
+         "summary": "7-4"
+        },
+        {
+         "name": "Home",
+         "abbreviation": "Home",
+         "type": "homerecord",
+         "summary": "4-2"
+        },
+        {
+         "name": "Away",
+         "abbreviation": "Away",
+         "type": "awayrecord",
+         "summary": "3-2"
+        },
+        {
+         "name": "vs. Conf.",
+         "abbreviation": "CONF",
+         "type": "vsconf",
+         "summary": "5-4"
+        }
+       ]
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "curatedRank": {
+        "current": 23
+       },
+       "team": {
+        "id": "97",
+        "abbreviation": "LOU",
+        "displayName": "Louisville Cardinals",
+        "conferenceId": "1"
+       },
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "overall",
+         "type": "total",
+         "summary": "8-3"
+        },
+        {
+         "name": "Home",
+         "abbreviation": "Home",
+         "type": "homerecord",
+         "summary": "5-1"
+        },
+        {
+         "name": "Away",
+         "abbreviation": "Away",
+         "type": "awayrecord",
+         "summary": "3-1"
+        },
+        {
+         "name": "vs. Conf.",
+         "abbreviation": "CONF",
+         "type": "vsconf",
+         "summary": "7-2"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401858314",
+   "name": "Notre Dame Fighting Irish at Syracuse Orange",
+   "shortName": "ND @ SYR",
+   "date": "2026-11-28T17:00Z",
+   "status": {
+    "clock": 0.0,
+    "period": 0,
+    "type": {
+     "id": "1",
+     "name": "STATUS_SCHEDULED",
+     "state": "pre"
+    }
+   },
+   "competitions": [
+    {
+     "conferenceCompetition": false,
+     "groups": null,
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "id": "183",
+        "abbreviation": "SYR",
+        "displayName": "Syracuse Orange",
+        "conferenceId": "1"
+       },
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "overall",
+         "type": "total",
+         "summary": "5-6"
+        },
+        {
+         "name": "Home",
+         "abbreviation": "Home",
+         "type": "homerecord",
+         "summary": "2-3"
+        },
+        {
+         "name": "Away",
+         "abbreviation": "Away",
+         "type": "awayrecord",
+         "summary": "3-3"
+        },
+        {
+         "name": "vs. Conf.",
+         "abbreviation": "CONF",
+         "type": "vsconf",
+         "summary": "3-6"
+        }
+       ]
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "curatedRank": {
+        "current": 6
+       },
+       "team": {
+        "id": "87",
+        "abbreviation": "ND",
+        "displayName": "Notre Dame Fighting Irish",
+        "conferenceId": "18"
+       },
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "overall",
+         "type": "total",
+         "summary": "10-1"
+        },
+        {
+         "name": "Home",
+         "abbreviation": "Home",
+         "type": "homerecord",
+         "summary": "6-0"
+        },
+        {
+         "name": "Away",
+         "abbreviation": "Away",
+         "type": "awayrecord",
+         "summary": "2-1"
+        },
+        {
+         "name": "vs. Conf.",
+         "abbreviation": "CONF",
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

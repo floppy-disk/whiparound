@@ -6,6 +6,32 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
+### Added
+
+- `PREFERENCE_ORDER`: which games come first, as a comma list of `listed_teams`, `ranked_teams`, `listed_conferences` and
+  `upsets`. The default is `listed_teams,ranked_teams,listed_conferences`, which with nothing else set gives the ranking,
+  decisions and log values of 0.1.0. A game's level is the first word of the order it qualifies for, numbered by position
+  (`tier` and `tier_word` in the log, with the new words "upset" and "listed conference"). `upsets` counts only when it is
+  written; it also lets an upset in progress that is the top pick cut in at once (new reason `upset`) when its level is
+  better than the game on screen's. `none` on its own switches every preference off. The late-close shield is unchanged by the order. `listed_conferences`
+  takes a level only while conferences are listed, as described next.
+- `LISTED_CONFERENCES` (college football only): conferences whose games you prefer, by short name, full name, numeric ESPN
+  id, or `major`. `CONFERENCE_PREFERENCE` chooses how: `prefer_conference` (default; a "listed conference" level and 0.15 more
+  leverage when both teams are listed), `prefer_close_game` (no level; `CONFERENCE_HEAD_START`, default 0.30, added to the
+  leverage of a game with two listed-conference teams, half of it for one) or `only_listed` (as `prefer_conference`, and
+  games with no listed team and no listed-conference team are left out of the ranking while a live listed game that is not at
+  its stop exists). A game whose only claim is its conference is not shielded. Ignored, with a `conference_config` log line,
+  for the NHL and under `PREFERENCE_ORDER=none`. A `conference_ids_missing` line is logged once if conferences are listed and
+  no live game carries a conference id. With no conference listed nothing changes except the new `Scored.inputs` keys.
+- The `start` log line carries `preference_order`. `Scored.inputs` (in the `cycle` line) carries `home_conf`, `away_conf`,
+  `home_record`, `away_record` and `listed_conference_teams`, from ESPN's `team.conferenceId` and total record.
+
+### Deprecated
+
+- `TEAM_WEIGHTING`: use `PREFERENCE_ORDER=none`. It is still read in this release: `TEAM_WEIGHTING=0` behaves as
+  `PREFERENCE_ORDER=none`, and setting the variable to any value writes a `deprecated` log line at start. Setting
+  `TEAM_WEIGHTING=0` with a `PREFERENCE_ORDER` other than `none` stops start-up. It will be removed in a later release.
+
 ### Changed
 
 - At a scheduled stop (football halftime, hockey intermission) the changer now leaves for the best other game in play,

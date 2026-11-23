@@ -164,10 +164,14 @@ Two settings worth knowing:
 
 | Var | Default | Meaning |
 |---|---|---|
-| `USE_RANKS` | `1` | `0`: the AP Top 25 (NCAAF) / playoff spots (NHL) count for nothing: no "ranked" tier, no both-ranked bonus, no upset alert. Listed teams still apply. `TEAM_WEIGHTING=0` implies it |
+| `USE_RANKS` | `1` | `0`: the AP Top 25 (NCAAF) / playoff spots (NHL) count for nothing: no "ranked" tier, no both-ranked bonus, no upset alert. Listed teams still apply. `PREFERENCE_ORDER=none` implies it |
 | `DRY_RUN` | `1` | `1`: decide and log only, never call Dispatcharr. `0`: switch for real |
 | `SPORT` | `ncaaf` | `ncaaf` or `nhl`: the sport profile (`sport.py`). Anything else exits with status 2 |
-| `TEAM_WEIGHTING` | `1` | `0` turns team weighting off, see **Two sports** |
+| `PREFERENCE_ORDER` | `listed_teams,ranked_teams,listed_conferences` | Which games come first: a comma list of `listed_teams`, `ranked_teams`, `listed_conferences`, `upsets` (case and spaces ignored). A word left out goes after the given ones in the default order; `upsets` counts only when written. An unknown or repeated word exits with status 2, naming the allowed words. `none` on its own: no preferences at all (every game is "everyone else", no both-ranked bonus, no upset alert); `none` with any other word exits with status 2. `listed_conferences` takes a level only while `LISTED_CONFERENCES` is set (see below). See **How it decides** |
+| `LISTED_CONFERENCES` | empty (off) | College football only. A comma list of conferences whose games you prefer: short names (`ACC`, `Big 12`, `Big Ten`, `SEC`, `Pac-12`, `CUSA`, `MAC`, `Mountain West`, `FBS Independents`, `Sun Belt`, `American`), full names (`Southeastern Conference`), numeric ESPN conference ids (`8`), and `major` (ACC, Big 12, Big Ten and SEC). Case and spaces around commas are ignored; `major,Mountain West` is allowed. An unknown name exits with status 2 and lists what is accepted. The ids were measured on ESPN's scoreboard on 2026-11-22; ESPN does not document them. A flat set: the order of the conferences means nothing. Ignored, with one `conference_config` log line, under `SPORT=nhl` (ESPN's hockey scoreboard has no conference id) and under `PREFERENCE_ORDER=none` |
+| `CONFERENCE_PREFERENCE` | `prefer_conference` | Read only when conferences are listed: `prefer_conference`, `prefer_close_game` or `only_listed`, see **How it decides**. Anything else exits with status 2 and names the three. Set without `LISTED_CONFERENCES`: ignored, with one `conference_config` log line |
+| `CONFERENCE_HEAD_START` | `0.30` | Read only when conferences are listed; used by `prefer_close_game` only. A number, 0 or more; a negative or non-numeric value exits with status 2. Set without `LISTED_CONFERENCES`: ignored, with one `conference_config` log line |
+| `TEAM_WEIGHTING` | `1` | **Deprecated; use `PREFERENCE_ORDER=none`.** `0` still behaves as `PREFERENCE_ORDER=none` in this release, and setting the variable to any value writes one `deprecated` log line at start. `TEAM_WEIGHTING=0` together with a `PREFERENCE_ORDER` other than `none` exits with status 2 (the two contradict). It will be removed in a later release |
 | `CHANGER_CHANNEL_ID` | unset | Dispatcharr id of the changer channel. Unset: nothing is switched |
 | `CHANGER_DISPATCHARR_USER` / `CHANGER_DISPATCHARR_PASSWORD` | | Dispatcharr admin user for the tool (required when `DRY_RUN=0`). **Deprecated fallback:** `NCAAF_CHANGER_DISPATCHARR_USER` / `_PASSWORD` are read when the `CHANGER_` names are unset |
 | `CHANGER_DISCORD_WEBHOOK` | empty | One post per switch and per upset alert. Empty: no posts. **Deprecated fallback:** `NCAAF_CHANGER_DISCORD_WEBHOOK` |
@@ -186,11 +190,22 @@ Two settings worth knowing:
 | `TZ_ET` | `America/New_York` | ESPN's `dates` are Eastern days |
 | `API_BIND` / `API_PORT` | `0.0.0.0` / `8787` | The control API (`api.py`). No authentication: reach it only over the Docker network |
 
-Log events (`start` names the `sport`; `rankings` carries `source: "ap" | "standings"`; every `cycle` carries `team_weighting`):
-`start`, `docket`, `rankings`, `cycle`, `switch`, `upset_alert`, `stream_learned`, `cadence`, `pin`, `unpin`, `api_start`,
+Log events (`start` names the `sport` and the `preference_order`; `rankings` carries `source: "ap" | "standings"`; every `cycle` carries `team_weighting`):
+`start`, `deprecated`, `conference_config`, `conference_ids_missing`, `docket`, `rankings`, `cycle`, `switch`, `upset_alert`, `stream_learned`, `cadence`, `pin`, `unpin`, `api_start`,
 `api_request`, the break-detection events (`break_signal`, `video_event`, `detector_*`), and the errors `espn_error`,
 `docket_error`, `dispatcharr_error`, `discord_error`, `config_error`, `cycle_error`, `api_error`, plus `stop`. No URLs and no
 secrets by design (`redact()` on every line; clients never return URL fields).
+
+## Upgrading from 0.1.0
+
+- New optional settings: `PREFERENCE_ORDER`, `LISTED_CONFERENCES`, `CONFERENCE_PREFERENCE` and `CONFERENCE_HEAD_START` (see
+  **Environment**). Nothing changes if none is set: same ranking, same decisions, same log values (`tier` 0 listed team,
+  1 ranked, 2 other). `Scored.inputs` in the `cycle` line gains `home_conf`, `away_conf`, `home_record`, `away_record` and
+  `listed_conference_teams`, whatever is set.
+- `TEAM_WEIGHTING` is deprecated. Use `PREFERENCE_ORDER=none`. `TEAM_WEIGHTING=0` still works in this release and writes a
+  `deprecated` log line at start; it will be removed in a later release. If both are set and they disagree
+  (`TEAM_WEIGHTING=0` with a `PREFERENCE_ORDER` other than `none`), start-up stops.
+- `USE_RANKS` is unchanged.
 
 ## How it decides
 
@@ -199,29 +214,43 @@ Each cycle (60 s):
 1. ESPN scoreboard (today in New York time) gives each game's score, clock, period, win probability and rank.
 2. Teamarr's managed channels (refreshed every 10 min) give the **docket**: ESPN event id to Dispatcharr event channel. A game
    with no channel is never a candidate.
-3. Every live game that has a channel is scored: **tier** (listed, ranked, other; a *decided* game drops to other), then
-   **leverage** inside the tier.
+3. Every live game that has a channel is scored: **level** (listed team, ranked, other, and `upsets` when you write it; a
+   *decided* game drops to other), then **leverage** inside the level. The log field is still called `tier`.
 4. The decision runs on a snapshot `DELAY_S` old. Rules in order: a pin overrides everything; when the current game has ended
    or is at its scheduled stop (halftime; the NHL's intermissions) and is not the top pick, switch freely (to the top pick, or,
    when the top pick is itself at its stop, to the best other game in play); lock-in; at its scheduled stop and on top, hop to
-   the best other game in play, any tier (see Break hop); break hop (below); dwell; then hysteresis.
+   the best other game in play, any tier (see Break hop); break hop (below); the upset cut-in (only with `upsets` in
+   `PREFERENCE_ORDER`, see below); dwell; then hysteresis.
 5. One `cycle` line is logged. On a switch, unless `DRY_RUN=1`: set the changer channel's streams to the pick's event-channel
    streams (a stream that failed over recently goes last), and if the channel is running, `POST /proxy/ts/change_stream` so the
    viewer's connection survives. Post to Discord.
 
 **The formula.** All numbers are fields of `Params` in `leverage.py`; the NHL overrides some (see **Two sports**).
 
-- **Tier:** a listed team (your file) beats ranked (either side in the AP top 25; NHL: both sides in a playoff spot), which
-  beats everything else. A decided game is tier "other".
+- **Level (`tier` in the log):** a game's level is the first word of `PREFERENCE_ORDER` it qualifies for, and the levels are
+  numbered by position in the order. `listed_teams`: a listed team (your file) plays. `ranked_teams`: either side in the AP top
+  25 (NHL: both sides in a playoff spot). `upsets`: the game is an upset in progress (the definition under **Upset alert**
+  below). `listed_conferences`: a team of a listed conference plays (**Listed conferences** below). A game that qualifies for
+  none, and every decided game, is "everyone else" and always last. The default order is
+  `listed_teams,ranked_teams,listed_conferences`, but a word takes a level only while it can qualify a game: with no
+  conference listed, `listed_conferences` takes none, and with nothing set the levels are listed 0 (`tier_word` "listed team"),
+  ranked 1 ("ranked"), other 2 ("other"). `upsets` written adds a level where you put it, so with
+  `upsets,listed_teams,ranked_teams` an upset is 0, listed 1, ranked 2, other 3 (`tier_word` "upset"). `ranked_teams` is always
+  a level, but under `USE_RANKS=0` no game qualifies for it or for `upsets`. Listing conferences adds a level named "listed
+  conference" at the position of its word (2 in the default order, which moves "other" to 3), except under
+  `CONFERENCE_PREFERENCE=prefer_close_game`, which adds none. `PREFERENCE_ORDER=none` turns all of this off: every game is
+  "everyone else", no game gets the both-ranked bonus, and there is no upset alert.
 - **Leverage** (within a tier): `closeness * (0.4 + 0.6 * progress)`, plus 0.15 when both sides are ranked, 0.25 in overtime,
-  and 0.20 for an upset in progress. `progress` is the fraction of regulation played. `closeness = 1 - 2 * |wp - 0.5|`, where
+  0.20 for an upset in progress, and the conference amounts under **Listed conferences**. `progress` is the fraction of regulation played. `closeness = 1 - 2 * |wp - 0.5|`, where
   `wp` is the leader's win probability: ESPN's figure (NCAAF), else the tool's Poisson model (NHL), else a margin-based
   fallback `1 - margin / (8 + 24 * progress)`.
 - **Decided:** win probability at least 0.97 (NHL 0.99), or a lead of 25 points or more, or 17 or more with under 10 minutes
   left (NHL: 4 goals or more, or 3 or more with under 10 minutes; a one-goal NHL game is never decided, because of the pulled
   goalie).
 - **Late-close shield:** a listed or ranked game in the last period or overtime, within one score, outranks every other listed or
-  ranked game, even one that just started. An unranked game is never shielded.
+  ranked game, even one that just started. An unranked game is never shielded. The order does not change who is eligible: a
+  game is shielded only if a listed team plays or it passes the ranked test, never because it is an upset. The sort is shield,
+  then level, then leverage, then listed order, then event id.
 - **Dwell** 10 minutes on a game before leaving it for a better one; **hysteresis**: a challenger in the same tier must beat the
   current game's leverage by 0.15 (a better tier needs no margin but still waits out the dwell); **lock-in** for the last 3 minutes of regulation when within one
   score (NCAAF 8 points, NHL 1 goal).
@@ -229,8 +258,47 @@ Each cycle (60 s):
   or better, the other side unranked or at least 10 spots worse, AP poll first, scoreboard rank second; NHL: seed 8 or better,
   gap 6) is strictly trailing. `leverage` gains the upset bonus, and the first cycle it is true writes one `upset_alert` log
   line and posts to Discord; one alert per game per process.
+- **Upset cut-in** (only when `upsets` is written in `PREFERENCE_ORDER`). When the top pick is an upset in progress, is not the
+  game on screen, and its level is better than the level of the game on screen, the changer takes it at once (reason
+  `upset`), without waiting out the dwell. Pin, final and halftime switches, lock-in and the whole break-hop block keep
+  precedence: the cut-in is checked after them and just before the dwell. After the cut-in the normal rules apply to the new
+  game (the dwell starts then). Without `upsets` in the order there is no cut-in and no `upset` reason.
 
-Every `cycle` log line prints the inputs (`pick.inputs`: margin, period, clock, win probability and its source, ranks).
+Every `cycle` log line prints the inputs (`pick.inputs`: margin, period, clock, win probability and its source, ranks,
+conference ids and records, `listed_conference_teams`).
+
+**Listed conferences** (college football only; `LISTED_CONFERENCES`). A game's *count* is how many of its two teams are in a
+listed conference: 0, 1 or 2. Two teams of two different listed conferences count 2, as two teams of one do. ESPN's
+conference id comes with each team on the scoreboard (`docs/espn-fields.md`). The three `CONFERENCE_PREFERENCE` values are
+three answers to one complaint: game A, two teams of an unlisted conference, tied with 5:00 left in the 4th (leverage about
+0.95), and game B, two unranked teams of a listed conference, 17-10 midway through the 2nd (about 0.31), no listed or ranked
+team in either. With nothing listed the changer shows A.
+
+- **`prefer_conference`** (default). `listed_conferences` is a level: an undecided game with count 1 or 2 is in it, after listed
+  teams and ranked teams in the default order, before everyone else. B is shown until it is decided, then A. A game with
+  count 2 also gets 0.15 added to its leverage (`both_conference_bonus`, the size of the both-ranked bonus), in whatever level
+  it lands, so it beats a count-1 game of the same level that is otherwise level.
+- **`prefer_close_game`**. No conference level. A game with count 2 gets `CONFERENCE_HEAD_START` (default 0.30) added to its
+  leverage, a game with count 1 gets half of it. With the default A is still shown (0.31 + 0.30 is less than 0.95); with a
+  head start of 0.8, or when A and B are nearly level, B is.
+- **`only_listed`**. The levels of `prefer_conference`, plus a filter. A *holder* is a live game with a channel that has a listed
+  team or a team of a listed conference and is not at its scheduled stop (halftime). While at least one holder exists, every
+  game with neither is left out of the ranking, so B is shown, and B stays shown when it is decided, while it is live. A game
+  that is decided but has a listed team or a listed-conference team stays in the ranking. With no holder every game is ranked
+  as usual: A alone is shown. The exception is the stop: a holder at halftime is not a holder, so A is ranked again and the
+  halftime hop takes it (`hop_halftime`); when B's status moves on, A leaves the ranking and the changer goes back to B.
+  When a holder appears (a listed game goes live) the game on screen that is now left out is gone from the ranking and the
+  changer leaves it at once, close finish or not; the dwell does not apply. An upset alert is raised only for a game that
+  is in the ranking.
+
+A game whose only claim is its conference is never shielded by the late-close shield: B tied and late would not outrank a
+listed team's game that just kicked off. `PREFERENCE_ORDER=listed_conferences,listed_teams,ranked_teams` puts the conference
+level above the listed teams; with the default order a ranked team of an unlisted conference still comes before B. The
+break hop uses the same numbering: from a conference-level game it goes to a listed, ranked or conference-level game in play,
+not to an "everyone else" game. With `SPORT=nhl`, `PREFERENCE_ORDER=none` or `TEAM_WEIGHTING=0`, the conference settings
+are ignored and one `conference_config` line says so. Once per process, if conferences are listed and a cycle has live games
+and none of them carries a conference id, `conference_ids_missing` is logged (ESPN changed the field, or it is absent while a
+game is live; this was not observed).
 
 ## Control API
 
@@ -290,10 +358,11 @@ previous value stays when nothing has been played, default 3.0). Tier RANKED nee
 (`ranked_needs_both`; NCAAF: either side). The both-ranked bonus needs both at `both_ranked_rank` (4). The `rankings` log line
 carries `source`, `ranked` (teams with seed at most `top_rank`) and `goals_per_60`.
 
-**`TEAM_WEIGHTING`** (both sports, `1` default, `0` off). Off: `listed_index` is `len(listed)` for every channel and every team's
-rank reads 99, so every game is tier "other" with no both-ranked bonus and no upset alert, and the late-close shield protects any
-close, undecided late game (not only listed or ranked ones). The standings are still fetched, for lambda. Every `cycle` line
-carries `team_weighting`.
+**`PREFERENCE_ORDER=none`** (both sports). `listed_index` is `len(listed)` for every channel and every team's rank reads 99, so
+every game is level "other" (number 2, as before) with no both-ranked bonus and no upset alert, and the late-close shield
+protects any close, undecided late game (not only listed or ranked ones). The standings are still fetched, for lambda. Every
+`cycle` line carries `team_weighting`, `false` for this setting. The old name for it, `TEAM_WEIGHTING=0`, is deprecated: it still
+does the same and writes a `deprecated` log line at start.
 
 ## Break detection
 

@@ -30,6 +30,8 @@ class Side:
     abbrev: str
     score: int
     rank: int  # 99 = unranked
+    conference_id: str = ""  # team.conferenceId; "" when absent (hockey has none)
+    record: str | None = None  # the `summary` of the records[] entry with type "total"; None when absent
 
 
 @dataclass(frozen=True)
@@ -76,6 +78,14 @@ def _int(v, default=0) -> int:
         return default
 
 
+def _record(c: dict) -> str | None:
+    for r in c.get("records") or []:
+        if isinstance(r, dict) and r.get("type") == "total":
+            summary = r.get("summary")
+            return summary if isinstance(summary, str) and summary else None
+    return None
+
+
 def _side(c: dict) -> Side:
     team = c.get("team") or {}
     rank = (c.get("curatedRank") or {}).get("current")
@@ -84,6 +94,8 @@ def _side(c: dict) -> Side:
         abbrev=str(team.get("abbreviation") or ""),
         score=_int(c.get("score")),
         rank=_int(rank, UNRANKED) or UNRANKED,
+        conference_id=str(team.get("conferenceId") or ""),
+        record=_record(c),
     )
 
 

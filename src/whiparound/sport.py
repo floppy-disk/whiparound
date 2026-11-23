@@ -36,6 +36,7 @@ class Sport:
     logo_file: str
     params: Params
     scoreboard_carry_until_h: int = 4  # with days_back > 0: fetch the previous day(s) only before this Eastern hour
+    has_conferences: bool = True       # the scoreboard carries team.conferenceId (False: NHL, measured 2026-11-22)
 
     @property
     def rules(self) -> PeriodRules:
@@ -70,6 +71,7 @@ NHL = Sport(
     teamarr_league="nhl",
     period_s=1200.0, regulation_periods=3, break_status_id="22", break_midgame=False, period_label="P",
     end_plays=NHL_END_PLAYS, log_name="nhl-changer.jsonl", logo_file="assets/logo-nhl.png",
+    has_conferences=False,
     params=Params(
         decided_wp=0.99, decided_min_margin=2,   # 2 up: decided ~4 min out; 3 up: ~15 min; 1 up: never (pulled goalie)
         decided_margin_any=4, decided_margin_late=3, decided_late_s=600.0, lock_in_margin=1,

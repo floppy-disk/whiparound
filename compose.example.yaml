@@ -15,6 +15,9 @@ services:
       CHANGER_DISCORD_WEBHOOK: ${CHANGER_DISCORD_WEBHOOK:-}
       DISPATCHARR_URL: http://dispatcharr:9191
       TEAMARR_URL: http://teamarr:9195
+      # PREFERENCE_ORDER: listed_teams,ranked_teams,upsets   # optional; README, "How it decides". "none" = no preferences
+      # LISTED_CONFERENCES: major                              # optional, college football only; README, "Listed conferences"
+      # CONFERENCE_PREFERENCE: prefer_conference               # or prefer_close_game, only_listed
     volumes:
       - ./data/ncaaf:/data
       - ./config/listed-teams.txt:/config/listed-teams.txt:ro

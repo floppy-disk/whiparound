@@ -20,8 +20,10 @@ from .dispatcharr import DispatcharrClient
 from .docket import Channel, TeamarrClient, build_docket, load_listed_teams
 from .espn import EspnClient, Game, WpMemory, carry_wp
 from .http import ClientError, make_http_client
-from .leverage import TIER_WORDS, Params, PlayState, Scored, params_dict, rank_candidates
+from .leverage import Params, PlayState, Scored, params_dict, rank_candidates
 from .log import JsonlLog
+from .conferences import resolve_conferences
+from .preferences import resolve_preferences
 from .sport import NCAAF, Sport, get_sport, scoreboard_dates
 from .standings import StandingsClient, split_url
 from .streams import StreamMemory
@@ -66,12 +68,12 @@ def _alt(s: Scored) -> dict:
     return {"event_id": s.event_id, "name": s.game.short_name or s.game.name, "tier": s.tier, "leverage": s.leverage, "shielded": s.shielded, "upset": s.upset}
 
 
-def _pick_fields(s: Scored | None) -> dict:
+def _pick_fields(s: Scored | None, params: Params) -> dict:
     if s is None:
         return {"pick": None}
     return {"pick": {
         "event_id": s.event_id, "name": s.game.short_name or s.game.name, "channel_name": s.channel.channel_name,
-        "dispatcharr_channel_id": s.channel.dispatcharr_channel_id, "tier": s.tier, "tier_word": TIER_WORDS[s.tier],
+        "dispatcharr_channel_id": s.channel.dispatcharr_channel_id, "tier": s.tier, "tier_word": params.tier_word(s.tier),
         "leverage": s.leverage, "closeness": s.closeness, "progress": s.progress, "decided": s.decided, "shielded": s.shielded, "upset": s.upset,
         "inputs": s.inputs,
     }}
@@ -124,6 +126,7 @@ class Runner:
         self.docket_at: datetime | None = None
         self.ranks_at: datetime | None = None
         self.upset_alerted: set[str] = set()
+        self.conference_ids_missing_logged = False
         self.stop = threading.Event()
 
     # -- refreshes -------------------------------------------------------------------------------------------
@@ -184,6 +187,7 @@ class Runner:
         if snap is None:
             return
         snap_at, snap_games = snap
+        self.check_conference_ids(snap_games)
         ranked = rank_candidates(snap_games, self.docket, self.listed, self.ranks, self.params)
         self.last_candidates = len(ranked)
         self.update_play_seen(snap_games, snap_at)
@@ -193,7 +197,7 @@ class Runner:
         on_screen = self.decider.current
         decision = self.decider.step(now, ranked, play_state)
         self.last_cycle = self.log.write(
-            "cycle", **_pick_fields(decision.pick), reason=decision.reason, switched=decision.switched,
+            "cycle", **_pick_fields(decision.pick, self.params), reason=decision.reason, switched=decision.switched,
             team_weighting=self.params.team_weighting, use_ranks=self.params.use_ranks,
             previous=decision.previous, snapshot_age_s=round((now - snap_at).total_seconds(), 1),
             live=sum(1 for g in snap_games if g.live), candidates=len(ranked),
@@ -240,6 +244,16 @@ class Runner:
                         and (video_in_break or (after is not None and age is not None and age >= after)))
             out[s.event_id] = PlayState(in_play, in_break)
         return out
+
+    def check_conference_ids(self, snap_games: list[Game]) -> None:
+        """Once per process: conferences are listed and a cycle has live games, none of which carries a conference id
+        (ESPN changed the field, or it is absent while a game is live)."""
+        if self.conference_ids_missing_logged or not self.params.conferences:
+            return
+        live = [g for g in snap_games if g.live]
+        if live and not any(g.home.conference_id or g.away.conference_id for g in live):
+            self.conference_ids_missing_logged = True
+            self.log.write("conference_ids_missing", live=len(live), conferences=list(self.params.conferences))
 
     # -- upset alert ------------------------------------------------------------------------------------------
     def check_upsets(self, ranked: list[Scored], snap_games: list[Game]) -> None:
@@ -408,7 +422,7 @@ class Runner:
                 detail = {"error": str(e)}
         self.log.write("switch", to=pick.event_id, name=pick.game.short_name, previous=previous, reason=reason,
                        dry_run=self.dry_run, applied=applied, detail=detail)
-        text = (f"→ {pick.game.short_name or pick.game.name} ({TIER_WORDS[pick.tier]}, leverage {pick.leverage:.2f}, "
+        text = (f"→ {pick.game.short_name or pick.game.name} ({self.params.tier_word(pick.tier)}, leverage {pick.leverage:.2f}, "
                 f"{reason}); was {prev_name or 'nothing'}" + (" [dry run]" if self.dry_run else ""))
         if self.webhook:
             try:
@@ -426,7 +440,9 @@ class Runner:
         return interval
 
     def run(self) -> None:
+        order = ",".join(self.params.preference_order) or "none"
         self.log.write("start", sport=self.sport.key, dry_run=self.dry_run, channel_id=self.channel_id, params=params_dict(self.params),
+                       preference_order=order,
                        cycle_s=self.cycle_s, idle_cycle_s=self.idle_cycle_s, delay_s=self.ring.delay.total_seconds())
         while not self.stop.is_set():
             now = datetime.now(timezone.utc)
@@ -440,6 +456,37 @@ class Runner:
             self.detector.stop()
             self.detector = None
         self.log.write("stop", current=self.decider.current)
+
+
+def configure_params(sport: Sport, environ, log: JsonlLog) -> Params:
+    """The sport's Params with the settings from the environment applied. `PREFERENCE_ORDER` and the retired
+    `TEAM_WEIGHTING` (see preferences.py) raise ValueError on a bad value before anything is logged; setting
+    `TEAM_WEIGHTING` at all writes one `deprecated` line."""
+    prefs = resolve_preferences(environ.get("PREFERENCE_ORDER"), environ.get("TEAM_WEIGHTING"))
+    conf = resolve_conferences(environ.get("LISTED_CONFERENCES"), environ.get("CONFERENCE_PREFERENCE"),
+                               environ.get("CONFERENCE_HEAD_START"))
+    if prefs.deprecated is not None:
+        log.write("deprecated", **prefs.deprecated)
+    in_effect = bool(conf.ids) and sport.has_conferences and prefs.team_weighting
+    params = replace(sport.params, preference_order=prefs.order, team_weighting=prefs.team_weighting,
+                     use_ranks=environ.get("USE_RANKS", "1").strip() != "0")
+    if in_effect:
+        params = replace(params, conferences=conf.ids, conference_preference=conf.preference,
+                         conference_head_start=conf.head_start)
+    if conf.ids or conf.stray:
+        if not conf.ids:
+            reason = f"{' and '.join(conf.stray)} set without LISTED_CONFERENCES: ignored"
+        elif not sport.has_conferences:
+            reason = f"SPORT={sport.key}: ESPN's scoreboard for this sport has no conference id; the conference settings are ignored"
+        elif not prefs.team_weighting:
+            reason = "PREFERENCE_ORDER=none (or the deprecated TEAM_WEIGHTING=0) means no preferences at all; the conference settings are ignored"
+        else:
+            reason = f"{len(conf.ids)} conference(s) listed, CONFERENCE_PREFERENCE={conf.preference}"
+            if conf.preference == "prefer_close_game":
+                reason += f", CONFERENCE_HEAD_START={conf.head_start}"
+        log.write("conference_config", in_effect=in_effect, conferences=list(conf.ids), preference=conf.preference if conf.ids else None,
+                  head_start=conf.head_start if conf.ids and conf.preference == "prefer_close_game" else None, reason=reason)
+    return params
 
 
 def main() -> int:
@@ -459,6 +506,11 @@ def main() -> int:
     dry_run = os.environ.get("DRY_RUN", "1") != "0"
     log_raw = os.environ.get("LOG_PATH", f"/data/{sport.log_name}")
     log = JsonlLog(Path(log_raw) if log_raw else None)
+    try:
+        params = configure_params(sport, os.environ, log)
+    except ValueError as e:
+        print(str(e), file=sys.stderr)
+        return 2
     if not dry_run and (not user or not password):
         print("CHANGER_DISPATCHARR_USER and _PASSWORD (or the older NCAAF_CHANGER_DISPATCHARR_USER and _PASSWORD) "
               "must be set when DRY_RUN=0", file=sys.stderr)
@@ -474,8 +526,7 @@ def main() -> int:
             espn=EspnClient(espn_http, sport), teamarr=TeamarrClient(teamarr_http),
             dispatcharr=DispatcharrClient(dispatcharr_http, user, password) if user else None,
             discord_http=discord_http, webhook=webhook, log=log,
-            params=replace(sport.params, team_weighting=os.environ.get("TEAM_WEIGHTING", "1").strip() != "0",
-                           use_ranks=os.environ.get("USE_RANKS", "1").strip() != "0"),
+            params=params,
             listed_path=Path(os.environ.get("LISTED_TEAMS_FILE", "/config/listed-teams.txt")),
             channel_id=channel_id, dry_run=dry_run,
             cycle_s=_env_float("CYCLE_S", 60.0), idle_cycle_s=_env_float("IDLE_CYCLE_S", 120.0), delay_s=_env_float("DELAY_S", 45.0),
