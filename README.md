@@ -492,6 +492,10 @@ Issues and pull requests are welcome on GitHub. A change must keep `pytest -q -W
 4. Push the commit and the tag: `git push origin main vX.Y.Z`.
 5. The `release` workflow builds the multi-arch image and pushes it to `ghcr.io/<owner>/whiparound` as `X.Y.Z`, `X.Y` and `latest`.
 
+Between releases, every push to the `dev` branch runs the tests and, if they pass, publishes the same multi-arch image as
+`ghcr.io/<owner>/whiparound:dev` (and `dev-<short sha>`), by the `dev-image` workflow. It never moves `latest` or a version tag.
+`dev` is what the next release will be; it has passed the tests and may not have seen a live game day.
+
 ## Credits
 
 Inspired by the Game Changer feature of mlbserver. Built for Dispatcharr and Teamarr, which are separate projects with their own
