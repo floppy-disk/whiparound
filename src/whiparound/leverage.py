@@ -1,6 +1,7 @@
 """Leverage, decided, tier: the printed formula (spec Q17). Pure functions; every number is a Params field, and how a
 sport counts time (period length, regulation periods, the stop) rides on each Game as `game.rules`."""
 import math
+from collections.abc import Collection
 from dataclasses import asdict, dataclass, field
 
 from .docket import Channel
@@ -78,6 +79,14 @@ class Params:
     # Per-signal wait before a play gap counts as a break (a score is followed by the PAT and kickoff before the ad).
     hop_after_by_signal: dict = field(default_factory=lambda: {"score": 75.0, "halftime": 0.0})
     hop_break_types: tuple[str, ...] = ("Timeout", "End Period", "End of Half", "End of Game")
+    # A game whose status says "scheduled stop" is *resumed* once it is in play at least this long after the stop began (ESPN
+    # posts the second-half kickoff as a play while the status still says halftime). Measured in the owner's logs: "in play"
+    # cycles cluster in the first 2 minutes of a stop (the last play of the half) and the last 2 (the kickoff).
+    stop_resume_min_s: float = 300.0
+    # A resumed game stops being resumed when it has not been in play this long while its status still says stop (one stray
+    # play late in a stop must not hold the changer on a halftime show). Measured: after a real restart ESPN's status left the
+    # stop within 1 to 8 twenty-second cycles of the first play.
+    stop_resume_lost_s: float = 240.0
 
     @property
     def conference_level(self) -> bool:
@@ -373,11 +382,12 @@ def score(g: Game, ch: Channel, listed: list[str], ranks: dict[str, int], p: Par
     )
 
 
-def only_listed_filter(scored: list[Scored], listed: list[str], p: Params) -> list[Scored]:
+def only_listed_filter(scored: list[Scored], listed: list[str], p: Params, keep: Collection[str] = ()) -> list[Scored]:
     """CONFERENCE_PREFERENCE=only_listed. A holder is a live game (every candidate has a channel) with a listed team or a
     listed-conference team that is not at its scheduled stop. While one exists, every game with neither is dropped,
     decided or not; decided games that have either stay. With no holder everything stays, which is the fallback and is
-    why a listed game at its stop lets the halftime hop go elsewhere."""
+    why a listed game at its stop lets the halftime hop go elsewhere. Games named in `keep` (the pinned one) stay too,
+    so a pin overrides the filter."""
     if p.conference_preference != ONLY_LISTED or not p.conferences or not p.team_weighting:
         return scored
 
@@ -386,11 +396,11 @@ def only_listed_filter(scored: list[Scored], listed: list[str], p: Params) -> li
 
     if not any(claim(s) and not s.game.halftime for s in scored):
         return scored
-    return [s for s in scored if claim(s)]
+    return [s for s in scored if claim(s) or s.event_id in keep]
 
 
 def rank_candidates(games: list[Game], docket: dict[str, Channel], listed: list[str], ranks: dict[str, int],
-                    p: Params) -> list[Scored]:
+                    p: Params, keep: Collection[str] = ()) -> list[Scored]:
     """Live games with an event channel, best first: shielded (late and close) first, then tier, leverage, listed order, id."""
     out = []
     for g in games:
@@ -398,7 +408,7 @@ def rank_candidates(games: list[Game], docket: dict[str, Channel], listed: list[
         if ch is None or not g.live:
             continue
         out.append(score(g, ch, listed, ranks, p))
-    out = only_listed_filter(out, listed, p)
+    out = only_listed_filter(out, listed, p, keep)
     out.sort(key=lambda s: (0 if s.shielded else 1, s.tier, -s.leverage, s.listed_index, s.event_id))
     return out
 

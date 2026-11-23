@@ -9,8 +9,8 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - `PREFERENCE_ORDER`: which games come first, as a comma list of `listed_teams`, `ranked_teams`, `listed_conferences` and
-  `upsets`. The default is `listed_teams,ranked_teams,listed_conferences`, which with nothing else set gives the ranking,
-  decisions and log values of 0.1.0. A game's level is the first word of the order it qualifies for, numbered by position
+  `upsets`. The default is `listed_teams,ranked_teams,listed_conferences`, which with nothing else set gives the
+  ranking and log values of 0.1.0. A game's level is the first word of the order it qualifies for, numbered by position
   (`tier` and `tier_word` in the log, with the new words "upset" and "listed conference"). `upsets` counts only when it is
   written; it also lets an upset in progress that is the top pick cut in at once (new reason `upset`) when its level is
   better than the game on screen's. `none` on its own switches every preference off. The late-close shield is unchanged by the order. `listed_conferences`
@@ -36,9 +36,20 @@ All notable changes to this project are documented here. The format follows
 
 - At a scheduled stop (football halftime, hockey intermission) the changer now leaves for the best other game in play,
   whatever its tier, with the new reason `hop_halftime`; before, a listed team's game stayed on screen through its whole
-  halftime. This also applies where the changer would otherwise take that game (start, game on screen gone or ended). The game
-  waited on is taken back on its first play or when ESPN's status moves on, also after ad-break hops in between. Ad-break
-  hops are unchanged, and there is no new setting.
+  halftime. This also applies where the changer would otherwise take that game (start, game on screen gone or ended), and it
+  happens on the first cycle ESPN's status says stop. A game is at its stop while the status says so and it has not resumed:
+  ESPN posts the second-half kickoff as a play while the status still says halftime, so a game is resumed once it is in play
+  at least `stop_resume_min_s` (new `Params` field, 300 s; 120 s for the NHL, where overtime after a tie at the buzzer starts
+  about two minutes into the stop) after the stop began, until the status moves or it has not been in play for
+  `stop_resume_lost_s` (new, 240 s), so one stray play does not hold the changer on a halftime show; the changer then
+  returns to it once and does not hop away again. Where the changer has nothing to stay on and the top pick is at its stop,
+  it takes the best other game in play, else the best other live game that is not at its stop, else the top pick; a locked-in
+  game at its stop gets no exception. The ordinary switches (`better_tier`, `leverage`) do not move to a better game that is
+  at its stop: the changer stays (reason `hop_hold`) and goes there when it resumes. While waiting, a re-rank between other
+  games needs a better level, an upset alert, or leverage `hysteresis` above the current game; the waited-on game is always
+  taken once it is not at its stop. The `hop.hopped_from` field of the `cycle` line names the game being waited on, which may
+  be one the changer was never on. Ad-break hops are unchanged, and there is no new setting. This is the one change in what
+  the changer does when none of the new settings is set.
 
 ## 0.1.0 - first public release
 

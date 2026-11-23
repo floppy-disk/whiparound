@@ -193,7 +193,7 @@ def test_upsets_not_written_leaves_numbers_alone():
     assert with_order("listed_teams").levels == ("listed_teams", "ranked_teams")
 
 
-def test_listed_conferences_is_inactive_in_this_build():
+def test_listed_conferences_takes_no_level_while_no_conference_is_listed():
     assert with_order("listed_conferences,listed_teams,ranked_teams").levels == ("listed_teams", "ranked_teams")
     assert levels(with_order("listed_conferences,listed_teams,ranked_teams")) == {"11": 0, "12": 1, "13": 1, "14": 2}
 

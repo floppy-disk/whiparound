@@ -189,7 +189,7 @@ def test_the_conference_word_takes_a_number_only_when_all_conditions_hold():
     assert off.levels == base and off.rest_tier == 2                                     # none
     assert conf_params("SEC").rest_tier == 3 and conf_params("SEC").tier_word(2) == "listed conference"
     assert Params().tier_word(2) == "other"
-    # from the sport's own params: hockey never has conferences, so its numbering is stage 2's
+    # from the sport's own params: hockey never has conferences, so its numbering is the default one
     assert NHL.params.levels == base
 
 
@@ -426,7 +426,8 @@ def test_only_listed_halftime_sequence_through_the_runner(tmp_path, t0):
         return make_game("1", period=4, clock_s=300.0, home_wp=0.5, last_play_id=f"a{n}", last_play_type="Rush")
     def b_game(n, stop=False):
         g = make_game("2", period=2, clock_s=0.0 if stop else 450.0, home_score=17, away_score=10, home_wp=0.75,
-                      status_type_id="23" if stop else "2", last_play_id=f"b{n}", last_play_type="Rush")
+                      status_type_id="23" if stop else "2", last_play_id=f"b{n}",
+                      last_play_type="End of Half" if stop else "Rush")      # at the stop the last play is the break play
         return sided(g, SEC, SEC)
     # 1: B is live, A is hidden; the changer goes to B
     espn.games = [sided(a_game(1), "15", "15"), b_game(1)]
@@ -511,9 +512,69 @@ def test_default_cycle_values_are_unchanged_with_nothing_listed(tmp_path, t0):
     assert c["pick"]["inputs"]["listed_conference_teams"] == 0
 
 
-def test_hockey_ranking_is_the_same_as_stage_2(tmp_path):
+def test_hockey_ranking_is_the_same_with_the_conference_settings_ignored(tmp_path):
     p = configure_params(NHL, {"LISTED_CONFERENCES": "major", "CONFERENCE_PREFERENCE": "only_listed"}, JsonlLog(tmp_path / "l"))
     docket, gs = example()
     gs = [sided(g, SEC, SEC) for g in gs]
     assert order(docket, gs, p) == order(docket, gs, NHL.params) == ["1", "2"]
     assert [s.tier for s in rank_candidates(gs, docket, [], {}, p)] == [s.tier for s in rank_candidates(gs, docket, [], {}, NHL.params)]
+
+
+# -- a pin overrides the only_listed filter -------------------------------------------------------------------------------
+def test_rank_candidates_keeps_the_named_games_the_filter_would_drop():
+    docket, gs = example()
+    assert order(docket, gs, ONLY) == ["2"]
+    got = [s.event_id for s in rank_candidates(gs, docket, [], {}, ONLY, keep={"1"})]
+    assert sorted(got) == ["1", "2"]
+    assert [s.event_id for s in rank_candidates(gs, docket, [], {}, ONLY, keep={"9"})] == ["2"]      # not a game in play: no effect
+
+
+def test_a_pinned_game_the_filter_would_drop_is_taken(tmp_path, t0):
+    espn = FakeEspn()
+    r = make_runner(tmp_path, espn, ONLY)
+    a = sided(make_game("1", period=4, clock_s=300.0, home_wp=0.5, last_play_id="a"), "15", "15")
+    b = sided(make_game("2", period=2, clock_s=450.0, home_wp=0.75, last_play_id="b"), SEC, SEC)
+    espn.games = [a, b]
+    r.cycle(t0)
+    assert cycles(tmp_path)[-1]["pick"]["event_id"] == "2" and cycles(tmp_path)[-1]["candidates"] == 1
+    r.pin("1", 30)
+    r.cycle(t0 + timedelta(seconds=60))
+    c = cycles(tmp_path)[-1]
+    assert c["pick"]["event_id"] == "1" and c["reason"] == "pinned" and c["candidates"] == 2
+    r.unpin()
+    r.cycle(t0 + timedelta(seconds=120))
+    assert cycles(tmp_path)[-1]["candidates"] == 1                              # the filter is back
+
+
+# -- settings that are ignored are not validated ------------------------------------------------------------------------
+@pytest.mark.parametrize("sport,env", [(NHL, {}), (NCAAF, {"PREFERENCE_ORDER": "none"}), (NCAAF, {"TEAM_WEIGHTING": "0"})])
+def test_a_typo_in_an_ignored_conference_setting_does_not_stop_start_up(tmp_path, sport, env):
+    path = tmp_path / "l.jsonl"
+    bad = {"LISTED_CONFERENCES": "Big10", "CONFERENCE_PREFERENCE": "everything", "CONFERENCE_HEAD_START": "-1", **env}
+    p = configure_params(sport, bad, JsonlLog(path))
+    assert p.conferences == () and not p.conference_level
+    cc = [x for x in lines(path) if x["event"] == "conference_config"]
+    assert len(cc) == 1 and cc[0]["in_effect"] is False and "ignored" in cc[0]["reason"]
+    assert cc[0]["conferences"] == []
+
+
+def test_a_typo_still_stops_start_up_where_the_settings_are_in_effect(tmp_path):
+    with pytest.raises(ValueError, match="Big10"):
+        configure_params(NCAAF, {"LISTED_CONFERENCES": "Big10"}, JsonlLog(tmp_path / "l.jsonl"))
+    with pytest.raises(ValueError):
+        configure_params(NCAAF, {"LISTED_CONFERENCES": "SEC", "CONFERENCE_PREFERENCE": "x"}, JsonlLog(tmp_path / "l.jsonl"))
+
+
+def test_main_for_hockey_starts_with_a_typo_in_the_ignored_setting(monkeypatch, tmp_path):
+    import whiparound.runner as runner_mod
+    monkeypatch.setenv("LOG_PATH", str(tmp_path / "x.jsonl"))
+    monkeypatch.setenv("SPORT", "nhl")
+    monkeypatch.setenv("LISTED_CONFERENCES", "Big10")
+    monkeypatch.setenv("DRY_RUN", "1")
+    class Stop(Exception):
+        pass
+    def boom(*a, **k):
+        raise Stop
+    monkeypatch.setattr(runner_mod, "Runner", boom)      # get past start-up validation, then stop before any network client is used
+    with pytest.raises(Stop):
+        main()

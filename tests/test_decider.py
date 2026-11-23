@@ -345,10 +345,16 @@ def test_stop_off_the_top_pick_with_the_top_pick_also_at_its_stop_goes_to_a_thir
     assert [s.event_id for s in ranked] == ["2", "3", "1"]
     dec = d.step(t0 + timedelta(seconds=30), ranked, {"1": BREAK, "2": IDLE, "3": PLAY})
     assert dec.switched and dec.reason == "hop_halftime" and dec.pick.event_id == "3" and dec.hopped
-    # no third game in play: the top pick, as before
+    # the third game is live and not at its stop but has no fresh play: it is taken, waiting on the top pick
     d2 = Decider(P)
     d2.step(t0, [scored("1", home_wp=0.5, period=2, away_team="Away")])
     dec = d2.step(t0 + timedelta(seconds=30), ranked, {"1": BREAK, "2": IDLE, "3": IDLE})
+    assert dec.reason == "hop_halftime" and dec.pick.event_id == "3" and dec.hopped and d2.waiting_on == "2"
+    # every other live game is at its stop too: the top pick, as before
+    d3 = Decider(P)
+    d3.step(t0, [scored("1", home_wp=0.5, period=2, away_team="Away")])
+    both_stop = [top, _at_stop("3", away_team="Away"), cur]
+    dec = d3.step(t0 + timedelta(seconds=30), both_stop, {"1": BREAK, "2": IDLE, "3": IDLE})
     assert dec.reason == "halftime" and dec.pick.event_id == "2" and not dec.hopped
 
 
@@ -529,6 +535,10 @@ def test_waiting_on_is_cleared_when_the_game_is_gone_or_the_pick_is_none_or_a_no
     d.step(t0 + timedelta(seconds=60), ranked, {"1": BREAK, "2": PLAY, "3": PLAY})
     assert d.waiting_on == "1"
     dec = d.step(t0 + timedelta(seconds=200), [ranked[0], ranked[2]], {"1": IDLE, "3": IDLE})
+    assert dec.reason == "hop_halftime" and dec.pick.event_id == "3" and d.waiting_on == "1"   # 3 is live, not at its stop
+    d, ranked = _listed_stop_setup(t0, _unranked("2"), _unranked("3", wp=0.6))
+    d.step(t0 + timedelta(seconds=60), ranked, {"1": BREAK, "2": PLAY, "3": PLAY})
+    dec = d.step(t0 + timedelta(seconds=200), [ranked[0]], {"1": IDLE})                         # no other live game: the top pick
     assert dec.reason == "current_gone" and d.waiting_on is None
     # a pin is a non-hop switch
     d, ranked = _listed_stop_setup(t0, _unranked("2"), _unranked("3", wp=0.6))
@@ -558,9 +568,16 @@ def test_initial_with_the_top_pick_at_its_stop_goes_to_a_game_in_play(t0):
     dec = d.step(t0, ranked, {"1": IDLE, "2": PLAY})
     assert dec.switched and dec.hopped and dec.reason == "hop_halftime" and dec.pick.event_id == "2"
     assert dec.previous is None and d.waiting_on == "1" and d.hopped_from == "1" and d.last_hop_at == t0
-    # nothing else in play: the top pick, as today
+    # another live game, not at its stop, without a fresh play: that game, waiting on the top pick
     d = Decider(P)
     dec = d.step(t0, ranked, {"1": IDLE, "2": IDLE})
+    assert dec.reason == "hop_halftime" and dec.pick.event_id == "2" and dec.hopped and d.waiting_on == "1"
+    # no other live game, or every other live game at its stop too: the top pick, as before
+    d = Decider(P)
+    dec = d.step(t0, [_at_stop("1")], {"1": IDLE})
+    assert dec.reason == "initial" and dec.pick.event_id == "1" and not dec.hopped and d.waiting_on is None
+    d = Decider(P)
+    dec = d.step(t0, [_at_stop("1"), _at_stop("2", away_team="Away")], {"1": IDLE, "2": IDLE})
     assert dec.reason == "initial" and dec.pick.event_id == "1" and not dec.hopped and d.waiting_on is None
     # without play_state: unchanged
     d = Decider(P)
@@ -579,7 +596,12 @@ def test_current_gone_with_the_top_pick_at_its_stop_goes_to_a_game_in_play(t0):
     d = Decider(P)
     d.step(t0, [scored("9", home_wp=0.5, period=2)])
     dec = d.step(t0 + timedelta(seconds=60), ranked, {"1": IDLE, "2": IDLE})
-    assert dec.reason == "current_gone" and dec.pick.event_id == "1" and d.waiting_on is None
+    assert dec.reason == "hop_halftime" and dec.pick.event_id == "2" and d.waiting_on == "1"   # live, not at its stop
+    for alone in ([_at_stop("1")], [_at_stop("1"), _at_stop("2", away_team="Away")]):          # nobody else, or all at a stop
+        d = Decider(P)
+        d.step(t0, [scored("9", home_wp=0.5, period=2)])
+        dec = d.step(t0 + timedelta(seconds=60), alone, {"1": IDLE, "2": IDLE})
+        assert dec.reason == "current_gone" and dec.pick.event_id == "1" and d.waiting_on is None
     d = Decider(P)
     d.step(t0, [scored("9", home_wp=0.5, period=2)])
     assert d.step(t0 + timedelta(seconds=60), ranked).reason == "current_gone"

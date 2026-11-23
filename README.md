@@ -168,7 +168,7 @@ Two settings worth knowing:
 | `DRY_RUN` | `1` | `1`: decide and log only, never call Dispatcharr. `0`: switch for real |
 | `SPORT` | `ncaaf` | `ncaaf` or `nhl`: the sport profile (`sport.py`). Anything else exits with status 2 |
 | `PREFERENCE_ORDER` | `listed_teams,ranked_teams,listed_conferences` | Which games come first: a comma list of `listed_teams`, `ranked_teams`, `listed_conferences`, `upsets` (case and spaces ignored). A word left out goes after the given ones in the default order; `upsets` counts only when written. An unknown or repeated word exits with status 2, naming the allowed words. `none` on its own: no preferences at all (every game is "everyone else", no both-ranked bonus, no upset alert); `none` with any other word exits with status 2. `listed_conferences` takes a level only while `LISTED_CONFERENCES` is set (see below). See **How it decides** |
-| `LISTED_CONFERENCES` | empty (off) | College football only. A comma list of conferences whose games you prefer: short names (`ACC`, `Big 12`, `Big Ten`, `SEC`, `Pac-12`, `CUSA`, `MAC`, `Mountain West`, `FBS Independents`, `Sun Belt`, `American`), full names (`Southeastern Conference`), numeric ESPN conference ids (`8`), and `major` (ACC, Big 12, Big Ten and SEC). Case and spaces around commas are ignored; `major,Mountain West` is allowed. An unknown name exits with status 2 and lists what is accepted. The ids were measured on ESPN's scoreboard on 2026-11-22; ESPN does not document them. A flat set: the order of the conferences means nothing. Ignored, with one `conference_config` log line, under `SPORT=nhl` (ESPN's hockey scoreboard has no conference id) and under `PREFERENCE_ORDER=none` |
+| `LISTED_CONFERENCES` | empty (off) | College football only. A comma list of conferences whose games you prefer: short names (`ACC`, `Big 12`, `Big Ten`, `SEC`, `Pac-12`, `CUSA`, `MAC`, `Mountain West`, `FBS Independents`, `Sun Belt`, `American`), full names (`Southeastern Conference`), numeric ESPN conference ids (`8`), and `major` (ACC, Big 12, Big Ten and SEC). Case and spaces around commas are ignored; `major,Mountain West` is allowed. An unknown name exits with status 2 and lists what is accepted. The ids were measured on ESPN's scoreboard on 2026-11-22; ESPN does not document them. A flat set: the order of the conferences means nothing. Ignored, with one `conference_config` log line, under `SPORT=nhl` (ESPN's hockey scoreboard has no conference id) and under `PREFERENCE_ORDER=none`; then none of the three conference settings is checked, so a typo in one does not stop start-up |
 | `CONFERENCE_PREFERENCE` | `prefer_conference` | Read only when conferences are listed: `prefer_conference`, `prefer_close_game` or `only_listed`, see **How it decides**. Anything else exits with status 2 and names the three. Set without `LISTED_CONFERENCES`: ignored, with one `conference_config` log line |
 | `CONFERENCE_HEAD_START` | `0.30` | Read only when conferences are listed; used by `prefer_close_game` only. A number, 0 or more; a negative or non-numeric value exits with status 2. Set without `LISTED_CONFERENCES`: ignored, with one `conference_config` log line |
 | `TEAM_WEIGHTING` | `1` | **Deprecated; use `PREFERENCE_ORDER=none`.** `0` still behaves as `PREFERENCE_ORDER=none` in this release, and setting the variable to any value writes one `deprecated` log line at start. `TEAM_WEIGHTING=0` together with a `PREFERENCE_ORDER` other than `none` exits with status 2 (the two contradict). It will be removed in a later release |
@@ -199,8 +199,9 @@ secrets by design (`redact()` on every line; clients never return URL fields).
 ## Upgrading from 0.1.0
 
 - New optional settings: `PREFERENCE_ORDER`, `LISTED_CONFERENCES`, `CONFERENCE_PREFERENCE` and `CONFERENCE_HEAD_START` (see
-  **Environment**). Nothing changes if none is set: same ranking, same decisions, same log values (`tier` 0 listed team,
-  1 ranked, 2 other). `Scored.inputs` in the `cycle` line gains `home_conf`, `away_conf`, `home_record`, `away_record` and
+  **Environment**). With none of them set, the ranking and the log values are those of 0.1.0 (`tier` 0 listed team, 1 ranked,
+  2 other). The one change in what the changer does is the hop at a scheduled stop, which is always on (see **Break hop**).
+  `Scored.inputs` in the `cycle` line gains `home_conf`, `away_conf`, `home_record`, `away_record` and
   `listed_conference_teams`, whatever is set.
 - `TEAM_WEIGHTING` is deprecated. Use `PREFERENCE_ORDER=none`. `TEAM_WEIGHTING=0` still works in this release and writes a
   `deprecated` log line at start; it will be removed in a later release. If both are set and they disagree
@@ -235,7 +236,10 @@ Each cycle (60 s):
   `listed_teams,ranked_teams,listed_conferences`, but a word takes a level only while it can qualify a game: with no
   conference listed, `listed_conferences` takes none, and with nothing set the levels are listed 0 (`tier_word` "listed team"),
   ranked 1 ("ranked"), other 2 ("other"). `upsets` written adds a level where you put it, so with
-  `upsets,listed_teams,ranked_teams` an upset is 0, listed 1, ranked 2, other 3 (`tier_word` "upset"). `ranked_teams` is always
+  `upsets,listed_teams,ranked_teams` an upset is 0, listed 1, ranked 2, other 3 (`tier_word` "upset"). In college football the
+  favourite of an upset is ranked, so that game already qualifies for `ranked_teams`: written after `ranked_teams`, `upsets`
+  never gives a game a level of its own and only switches the upset cut-in on. Write `upsets` before `ranked_teams` to give
+  upsets their own level. `ranked_teams` is always
   a level, but under `USE_RANKS=0` no game qualifies for it or for `upsets`. Listing conferences adds a level named "listed
   conference" at the position of its word (2 in the default order, which moves "other" to 3), except under
   `CONFERENCE_PREFERENCE=prefer_close_game`, which adds none. `PREFERENCE_ORDER=none` turns all of this off: every game is
@@ -289,7 +293,7 @@ team in either. With nothing listed the changer shows A.
   halftime hop takes it (`hop_halftime`); when B's status moves on, A leaves the ranking and the changer goes back to B.
   When a holder appears (a listed game goes live) the game on screen that is now left out is gone from the ranking and the
   changer leaves it at once, close finish or not; the dwell does not apply. An upset alert is raised only for a game that
-  is in the ranking.
+  is in the ranking. A pinned game stays in the ranking, so a pin overrides the filter.
 
 A game whose only claim is its conference is never shielded by the late-close shield: B tied and late would not outrank a
 listed team's game that just kicked off. `PREFERENCE_ORDER=listed_conferences,listed_teams,ranked_teams` puts the conference
@@ -341,7 +345,7 @@ sport-specific number is a `Sport` field or a field of `Sport.params`; the pure 
 | `end_plays` | `End Period`, `End of Half`, `End of Game` | `Period End`, `End of Game` (play names sampled live 2026-11-02) |
 | `hop_break_types` | `Timeout`, `End Period`, `End of Half`, `End of Game` | `Stoppage`, `Period End`, `End of Game` |
 | `log_name`, `logo_file` | `cfb-changer.jsonl`, `assets/logo.png` | `nhl-changer.jsonl`, `assets/logo-nhl.png` |
-| `Params` overrides | none | `decided_wp` 0.99, `decided_min_margin` 2, `decided_margin_any` 4, `decided_margin_late` 3, `decided_late_s` 600, `lock_in_margin` 1, `shield_period` 3, `shield_margin` 1, `upset_period` 3, `upset_rank_gap` 6, `top_rank` 8, `both_ranked_rank` 4, `ranked_needs_both`, `hop_after_by_signal` `{score: 45, halftime: 0}`, `wp_model` `poisson` |
+| `Params` overrides | none | `decided_wp` 0.99, `decided_min_margin` 2, `decided_margin_any` 4, `decided_margin_late` 3, `decided_late_s` 600, `lock_in_margin` 1, `shield_period` 3, `shield_margin` 1, `upset_period` 3, `upset_rank_gap` 6, `top_rank` 8, `both_ranked_rank` 4, `ranked_needs_both`, `hop_after_by_signal` `{score: 45, halftime: 0}`, `stop_resume_min_s` 120, `wp_model` `poisson` |
 
 **NHL win probability (Poisson).** ESPN publishes none for hockey (`home_wp` is always absent), so with `wp_model="poisson"` and no
 ESPN figure `closeness` comes from `hockey_leader_wp(margin, seconds_left, lam_per_60)` in `leverage.py`. Each side expects
@@ -395,21 +399,40 @@ upset alert); when the break ends it re-ranks normally (no forced return). Deter
   pick ends the hop); otherwise it holds (`hop_hold`). A destination that goes to a break hops again, subject to the interval.
   Any ordinary switch ends the hop.
 - **Hop at a scheduled stop** (reason `hop_halftime`; football halftime, hockey intermission: ESPN status equal to the sport's
-  `break_status_id`). The stop is certain, so this rule differs from the ad-break rule above. Wherever the tool would take the
-  top pick because it has nothing to stay on (`initial`, `current_gone`, `final`, the free switch at halftime) or is on the top
-  pick and the top pick is live and at its stop, it takes instead the best-ranked other game that is in play (live, not itself
-  at its stop), whatever its tier, so a listed team's game no longer sits through its own halftime. Game ended, destination
-  gone: ESPN's finished games are not ranked, so the case arrives as `current_gone`. If the top pick is not at its stop,
-  nothing changes. If no other game is in play, nothing changes. `hop_min_interval_s` does not gate it, but it sets
-  `last_hop_at`, so an ad-break hop cannot follow within the interval. Lock-in is checked first and keeps its place. It is
-  always on, in both sports; there is no setting. The top pick is then remembered as the game waited on (`Decider.waiting_on`).
-  The memory survives ad-break hops and re-ranks between other games. The game waited on is taken back (reason
-  `hop_rerank`, after `hop_min_stay_s`) on its first play, or as soon as ESPN reports it live and no longer at its stop, if it
-  ranks above the current game. The memory is cleared when the changer arrives at that game or at the top pick, on any ordinary
-  switch, when nothing is live, and when that game leaves the ranked list. The ad-break rule is unchanged for every hop that is
-  not at a scheduled stop.
+  `break_status_id`). A game is *at its stop* while ESPN's status says so, it is live, and it has not *resumed*. ESPN posts the
+  second-half kickoff as a play while the status still says halftime (in 14 of 27 football halftimes in the author's logs), so
+  a game is resumed once it is in play at least `stop_resume_min_s` (300 s) after the decider first saw its status say stop,
+  and it stays resumed until the status no longer says stop, the game leaves the ranking, or it has not been in play for
+  `stop_resume_lost_s` (240 s; one stray play late in a stop does not hold the changer on a halftime show, and a later play
+  makes it resumed again). The NHL profile uses `stop_resume_min_s` 120 s, because overtime after a tie at the buzzer starts
+  about two minutes into the stop. Before that, a play posted at the
+  stop's start (the last play of the half, or one a little later) does not make it resumed. A decider that starts in the middle
+  of a stop counts from its own start. The stop is certain, so this rule differs from the ad-break rule above. Wherever the
+  tool would take the top pick because it has nothing to stay on (`initial`, `current_gone`, `final`, the free switch at
+  halftime) or is on the top pick and the top pick is at its stop, it takes instead the best-ranked other game that is in play
+  and not itself at its stop, whatever its tier, on the first cycle the status says stop, so a listed team's game no longer
+  sits through its own halftime. Game ended, destination gone: ESPN's finished games are not ranked, so the case arrives as
+  `current_gone`. When the tool has nothing to stay on and the top pick is at its stop, it takes the best other game in play,
+  else the best other live game that is not at its own stop even though it has no fresh play (also `hop_halftime`, waiting on
+  the top pick), else the top pick; so a game at its stop is not shown for a cycle while another live game is available. A
+  game on screen that is locked in (the end of a close game) and at its stop gets no exception: it goes the same way. If the
+  top pick is not at its stop, nothing changes. If no other game is in play, nothing changes. The ordinary switches
+  (`better_tier`, `leverage`) do not move to a better game that is at its stop either: the changer stays on the current game
+  (reason `hop_hold`) and waits for that game as below. `hop_min_interval_s` does not gate it, but it sets `last_hop_at`, so
+  an ad-break hop cannot follow within the interval. Lock-in is checked first and keeps its place. It is always on, in both
+  sports; there is no setting for it. The top pick is then remembered as the game waited on (`Decider.waiting_on`). The memory
+  survives ad-break hops and re-ranks between other games. The game waited on is taken back (reason `hop_rerank`, after
+  `hop_min_stay_s`) on its first play once it has resumed, or as soon as ESPN reports it live and no longer at its stop, if it
+  ranks above the current game; once it is back it is not left again for the same stop. A game at its stop is never a
+  destination of a re-rank. While waiting, a re-rank between other games needs a reason: a better level than the game on
+  screen, an upset alert, or leverage at least `hysteresis` (0.15) above it, so two near-level stand-ins do not alternate; the
+  waited-on game, once it is not at its stop, is always taken. Without a waited-on game (an ad-break destination) a re-rank
+  has no such condition. The `hop.hopped_from` field of the `cycle` line names the game being waited on, which may be a game
+  the changer was never on (the `hop_hold` case). The memory is cleared when the changer arrives at that game or at the top
+  pick, on any ordinary switch, when nothing is live, and when that game leaves the ranked list. The ad-break rule is
+  unchanged for every hop that is not at a scheduled stop.
 - The `cycle` log line carries `hop: {current_in_break, in_play (top 5), hopped_from}`. Params: `hop_in_play_s`, `hop_after_s`,
-  `hop_after_by_signal`, `hop_min_interval_s`, `hop_min_stay_s`, `hop_break_types` (`PlayState` is the per-game input to
+  `hop_after_by_signal`, `hop_min_interval_s`, `hop_min_stay_s`, `stop_resume_min_s`, `stop_resume_lost_s`, `hop_break_types` (`PlayState` is the per-game input to
   `Decider.step`).
 
 ## Slate

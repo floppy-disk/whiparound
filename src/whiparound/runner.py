@@ -188,7 +188,9 @@ class Runner:
             return
         snap_at, snap_games = snap
         self.check_conference_ids(snap_games)
-        ranked = rank_candidates(snap_games, self.docket, self.listed, self.ranks, self.params)
+        pin = self.decider.pinned
+        pinned = {pin} if pin is not None and (self.decider.pin_until is None or now < self.decider.pin_until) else set()
+        ranked = rank_candidates(snap_games, self.docket, self.listed, self.ranks, self.params, keep=pinned)
         self.last_candidates = len(ranked)
         self.update_play_seen(snap_games, snap_at)
         # Break state of the game on screen is read before the decision, so the hop rule sees the latest video state.
@@ -460,32 +462,37 @@ class Runner:
 
 def configure_params(sport: Sport, environ, log: JsonlLog) -> Params:
     """The sport's Params with the settings from the environment applied. `PREFERENCE_ORDER` and the retired
-    `TEAM_WEIGHTING` (see preferences.py) raise ValueError on a bad value before anything is logged; setting
-    `TEAM_WEIGHTING` at all writes one `deprecated` line."""
+    `TEAM_WEIGHTING` (see preferences.py) raise ValueError on a bad value before anything is logged, and so do the
+    conference settings, but only where they are in effect; setting `TEAM_WEIGHTING` at all writes one `deprecated` line."""
     prefs = resolve_preferences(environ.get("PREFERENCE_ORDER"), environ.get("TEAM_WEIGHTING"))
-    conf = resolve_conferences(environ.get("LISTED_CONFERENCES"), environ.get("CONFERENCE_PREFERENCE"),
-                               environ.get("CONFERENCE_HEAD_START"))
+    names = ("LISTED_CONFERENCES", "CONFERENCE_PREFERENCE", "CONFERENCE_HEAD_START")
+    any_set = any((environ.get(n) or "").strip() for n in names)
+    # The conference settings are read only where they can take effect: a typo in one that is ignored stops nothing.
+    ignored = None
+    if not sport.has_conferences:
+        ignored = f"SPORT={sport.key}: ESPN's scoreboard for this sport has no conference id; the conference settings are ignored"
+    elif not prefs.team_weighting:
+        ignored = "PREFERENCE_ORDER=none (or the deprecated TEAM_WEIGHTING=0) means no preferences at all; the conference settings are ignored"
+    conf = None if ignored else resolve_conferences(environ.get("LISTED_CONFERENCES"), environ.get("CONFERENCE_PREFERENCE"),
+                                                    environ.get("CONFERENCE_HEAD_START"))
     if prefs.deprecated is not None:
         log.write("deprecated", **prefs.deprecated)
-    in_effect = bool(conf.ids) and sport.has_conferences and prefs.team_weighting
     params = replace(sport.params, preference_order=prefs.order, team_weighting=prefs.team_weighting,
                      use_ranks=environ.get("USE_RANKS", "1").strip() != "0")
-    if in_effect:
+    if ignored is not None:
+        if any_set:
+            log.write("conference_config", in_effect=False, conferences=[], preference=None, head_start=None, reason=ignored)
+    elif conf.ids:
         params = replace(params, conferences=conf.ids, conference_preference=conf.preference,
                          conference_head_start=conf.head_start)
-    if conf.ids or conf.stray:
-        if not conf.ids:
-            reason = f"{' and '.join(conf.stray)} set without LISTED_CONFERENCES: ignored"
-        elif not sport.has_conferences:
-            reason = f"SPORT={sport.key}: ESPN's scoreboard for this sport has no conference id; the conference settings are ignored"
-        elif not prefs.team_weighting:
-            reason = "PREFERENCE_ORDER=none (or the deprecated TEAM_WEIGHTING=0) means no preferences at all; the conference settings are ignored"
-        else:
-            reason = f"{len(conf.ids)} conference(s) listed, CONFERENCE_PREFERENCE={conf.preference}"
-            if conf.preference == "prefer_close_game":
-                reason += f", CONFERENCE_HEAD_START={conf.head_start}"
-        log.write("conference_config", in_effect=in_effect, conferences=list(conf.ids), preference=conf.preference if conf.ids else None,
-                  head_start=conf.head_start if conf.ids and conf.preference == "prefer_close_game" else None, reason=reason)
+        reason = f"{len(conf.ids)} conference(s) listed, CONFERENCE_PREFERENCE={conf.preference}"
+        if conf.preference == "prefer_close_game":
+            reason += f", CONFERENCE_HEAD_START={conf.head_start}"
+        log.write("conference_config", in_effect=True, conferences=list(conf.ids), preference=conf.preference,
+                  head_start=conf.head_start if conf.preference == "prefer_close_game" else None, reason=reason)
+    elif conf.stray:
+        log.write("conference_config", in_effect=False, conferences=[], preference=None, head_start=None,
+                  reason=f"{' and '.join(conf.stray)} set without LISTED_CONFERENCES: ignored")
     return params
 
 

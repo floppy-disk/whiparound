@@ -79,6 +79,7 @@ NHL = Sport(
         top_rank=8, both_ranked_rank=4, ranked_needs_both=True,
         hop_after_by_signal={"score": 45.0, "halftime": 0.0}, hop_break_types=NHL_HOP_BREAK_TYPES,
         wp_model="poisson",
+        stop_resume_min_s=120.0,   # overtime after a tie at the buzzer starts ~120 s into the stop (the last play is a break play)
     ),
 )
 
