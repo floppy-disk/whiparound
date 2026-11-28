@@ -97,7 +97,10 @@ def lines(path):
 
 def test_nothing_set_nothing_logged_and_params_unchanged(tmp_path):
     path = tmp_path / "l.jsonl"
-    assert configure_params(NCAAF, {}, JsonlLog(path)) == NCAAF.params
+    normal = dict(dwell_s=600.0, keep_listed_until_period=0, ad_break_hop=True, hop_arrival_wait_s=180.0,
+                  channel_changes="normal", commercial_changes="normal")   # CHANNEL_CHANGES / COMMERCIAL_CHANGES unset
+    assert configure_params(NCAAF, {}, JsonlLog(path)) == replace(Params(), **normal)
+    assert configure_params(NCAAF, {}, JsonlLog(path)) == replace(NCAAF.params, **normal)
     assert not path.exists()
     assert NCAAF.params.conferences == ()
 

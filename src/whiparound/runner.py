@@ -22,6 +22,7 @@ from .espn import EspnClient, Game, WpMemory, carry_wp
 from .http import ClientError, make_http_client
 from .leverage import Params, PlayState, Scored, params_dict, rank_candidates
 from .log import JsonlLog
+from .changes import CHANNEL, CHANNEL_VALUES, COMMERCIAL, COMMERCIAL_VALUES, apply_changes, parse_setting
 from .conferences import resolve_conferences
 from .preferences import resolve_preferences
 from .sport import NCAAF, Sport, get_sport, scoreboard_dates
@@ -205,13 +206,21 @@ class Runner:
             live=sum(1 for g in snap_games if g.live), candidates=len(ranked),
             alternatives=[_alt(s) for s in ranked[:4] if decision.pick is None or s.event_id != decision.pick.event_id][:3],
             breaks=breaks,
-            hop={"current_in_break": play_state.get(on_screen, PlayState(False, False)).in_break,
-                 "in_play": [s.event_id for s in ranked[:5] if play_state[s.event_id].in_play],
-                 "hopped_from": self.decider.hopped_from},
+            hop=self.hop_fields(play_state, on_screen, ranked),
+            # Every ranked game in play this cycle (`hop.in_play` lists the top 5 only). Log only: nothing reads it.
+            in_play_all=[s.event_id for s in ranked if play_state[s.event_id].in_play],
         )
         self.check_upsets(ranked, snap_games)
         if decision.switched:
             self.switch(decision.pick, decision.previous, decision.reason, ranked, now)
+
+    def hop_fields(self, play_state: dict[str, PlayState], on_screen: str | None, ranked: list[Scored]) -> dict:
+        fields = {"current_in_break": play_state.get(on_screen, PlayState(False, False)).in_break,
+                  "in_play": [s.event_id for s in ranked[:5] if play_state[s.event_id].in_play],
+                  "hopped_from": self.decider.hopped_from}
+        if self.params.commercial_changes:    # COMMERCIAL_CHANGES is in effect: say why an ad-break hop did not fire
+            fields["ad_hop_blocked_by"] = self.decider.hop_blocked
+        return fields
 
     # -- play freshness (break hop) ---------------------------------------------------------------------------
     def update_play_seen(self, snap_games: list[Game], snap_at: datetime) -> None:
@@ -462,9 +471,11 @@ class Runner:
 
 def configure_params(sport: Sport, environ, log: JsonlLog) -> Params:
     """The sport's Params with the settings from the environment applied. `PREFERENCE_ORDER` and the retired
-    `TEAM_WEIGHTING` (see preferences.py) raise ValueError on a bad value before anything is logged, and so do the
-    conference settings, but only where they are in effect; setting `TEAM_WEIGHTING` at all writes one `deprecated` line."""
+    `TEAM_WEIGHTING` (see preferences.py) raise ValueError on a bad value before anything is logged, and so do
+    `CHANNEL_CHANGES` and `COMMERCIAL_CHANGES` (changes.py), which apply under every order, and the conference settings, but only where they are in effect; setting `TEAM_WEIGHTING` at all writes one `deprecated` line."""
     prefs = resolve_preferences(environ.get("PREFERENCE_ORDER"), environ.get("TEAM_WEIGHTING"))
+    channel_changes = parse_setting(CHANNEL, environ.get(CHANNEL), CHANNEL_VALUES)
+    commercial_changes = parse_setting(COMMERCIAL, environ.get(COMMERCIAL), COMMERCIAL_VALUES)
     names = ("LISTED_CONFERENCES", "CONFERENCE_PREFERENCE", "CONFERENCE_HEAD_START")
     any_set = any((environ.get(n) or "").strip() for n in names)
     # The conference settings are read only where they can take effect: a typo in one that is ignored stops nothing.
@@ -479,6 +490,7 @@ def configure_params(sport: Sport, environ, log: JsonlLog) -> Params:
         log.write("deprecated", **prefs.deprecated)
     params = replace(sport.params, preference_order=prefs.order, team_weighting=prefs.team_weighting,
                      use_ranks=environ.get("USE_RANKS", "1").strip() != "0")
+    params = apply_changes(params, channel_changes, commercial_changes)
     if ignored is not None:
         if any_set:
             log.write("conference_config", in_effect=False, conferences=[], preference=None, head_start=None, reason=ignored)

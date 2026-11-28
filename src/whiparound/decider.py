@@ -35,6 +35,9 @@ class Decider:
         self.stop_since: dict[str, datetime] = {}
         self.resumed: set[str] = set()
         self.stop_last_in_play: dict[str, datetime] = {}   # when each such game was last seen in play
+        # Why an ad-break hop that would otherwise have fired this step did not (COMMERCIAL_CHANGES): None, "on_game_wait" or
+        # "commercial_changes_never". Reset at the start of every step; the runner logs it.
+        self.hop_blocked: str | None = None
 
     def pin(self, event_id: str, until: datetime) -> None:
         self.pinned, self.pin_until = event_id, until
@@ -136,7 +139,17 @@ class Decider:
                 return hop
         return self._take(ranked[0], now, reason)
 
+    def _ad_hop_blocked(self, now: datetime) -> str | None:
+        """COMMERCIAL_CHANGES: the reason the ad-break hop may not fire now, or None. `since` is when the changer arrived on
+        the game, however it got there. Not asked at a scheduled stop (`_stop_hop`), which the setting does not govern."""
+        if not self.p.ad_break_hop:
+            return "commercial_changes_never"
+        if self.since is not None and (now - self.since).total_seconds() < self.p.hop_arrival_wait_s:
+            return "on_game_wait"
+        return None
+
     def step(self, now: datetime, ranked: list[Scored], play_state: dict[str, PlayState] | None = None) -> Decision:
+        self.hop_blocked = None
         by_id = {s.event_id: s for s in ranked}
         top = ranked[0] if ranked else None
         if play_state is not None:
@@ -184,6 +197,10 @@ class Decider:
                            or (now - self.last_hop_at).total_seconds() >= self.p.hop_min_interval_s)
             if ps_cur is not None and ps_cur.in_break and interval_ok:
                 dest = self._hop_target(cur, ranked, play_state)
+                if dest is not None:
+                    self.hop_blocked = self._ad_hop_blocked(now)
+                    if self.hop_blocked is not None:
+                        dest = None
                 if dest is not None:
                     self.hopped_from = None if dest.event_id == top.event_id else cur.event_id
                     if dest.event_id == top.event_id:

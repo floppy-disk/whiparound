@@ -18,6 +18,8 @@ services:
       # PREFERENCE_ORDER: listed_teams,upsets,ranked_teams   # optional; README, "How it decides". "none" = no preferences
       # LISTED_CONFERENCES: major                              # optional, college football only; README, "Listed conferences"
       # CONFERENCE_PREFERENCE: prefer_conference               # or prefer_close_game, only_listed
+      # CHANNEL_CHANGES: normal      # leaving for a better game: fewer (stays 900 s, keeps a lopsided listed game early), normal (600 s), more (300 s)
+      # COMMERCIAL_CHANGES: normal   # hopping away in an ad break: never, normal (only after 180 s on the game), more (at once). Halftime hop not affected
     volumes:
       - ./data/ncaaf:/data
       - ./config/listed-teams.txt:/config/listed-teams.txt:ro

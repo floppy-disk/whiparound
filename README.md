@@ -171,6 +171,8 @@ Two settings worth knowing:
 | `LISTED_CONFERENCES` | empty (off) | College football only. A comma list of conferences whose games you prefer: short names (`ACC`, `Big 12`, `Big Ten`, `SEC`, `Pac-12`, `CUSA`, `MAC`, `Mountain West`, `FBS Independents`, `Sun Belt`, `American`), full names (`Southeastern Conference`), numeric ESPN conference ids (`8`), and `major` (ACC, Big 12, Big Ten and SEC). Case and spaces around commas are ignored; `major,Mountain West` is allowed. An unknown name exits with status 2 and lists what is accepted. The ids were measured on ESPN's scoreboard on 2026-11-22; ESPN does not document them. A flat set: the order of the conferences means nothing. Ignored, with one `conference_config` log line, under `SPORT=nhl` (ESPN's hockey scoreboard has no conference id) and under `PREFERENCE_ORDER=none`; then none of the three conference settings is checked, so a typo in one does not stop start-up |
 | `CONFERENCE_PREFERENCE` | `prefer_conference` | Read only when conferences are listed: `prefer_conference`, `prefer_close_game` or `only_listed`, see **How it decides**. Anything else exits with status 2 and names the three. Set without `LISTED_CONFERENCES`: ignored, with one `conference_config` log line |
 | `CONFERENCE_HEAD_START` | `0.30` | Read only when conferences are listed; used by `prefer_close_game` only. A number, 0 or more; a negative or non-numeric value exits with status 2. Set without `LISTED_CONFERENCES`: ignored, with one `conference_config` log line |
+| `CHANNEL_CHANGES` | `normal` | How readily the changer leaves a game for a better one: `fewer`, `normal` or `more` (case and spaces ignored; empty is `normal`). It sets the dwell to 900, 600 or 300 s, and under `fewer` a listed team's game is not called decided on win probability alone before the second half (football) or the third period (hockey). Anything else exits with status 2, naming the three. Both sports; in effect under every `PREFERENCE_ORDER`, `none` included. 900 and 300 are guesses, not tested with a viewer watching. See **How it decides** |
+| `COMMERCIAL_CHANGES` | `normal` | The ad-break hop only: `never`, `normal` or `more` (case and spaces ignored; empty is `normal`). `never`: the changer does not hop away in a commercial break. `normal`: it hops only once it has been on the game 180 s. `more`: it hops as soon as the other rules allow. The hop at a scheduled stop (halftime, intermission) is not governed and happens under every value. Anything else exits with status 2, naming the three. Both sports; in effect under every `PREFERENCE_ORDER`. The 180 s is a guess, not tested with a viewer watching. See **Break hop** |
 | `TEAM_WEIGHTING` | `1` | **Deprecated; use `PREFERENCE_ORDER=none`.** `0` still behaves as `PREFERENCE_ORDER=none` in this release, and setting the variable to any value writes one `deprecated` log line at start. `TEAM_WEIGHTING=0` together with a `PREFERENCE_ORDER` other than `none` exits with status 2 (the two contradict). It will be removed in a later release |
 | `CHANGER_CHANNEL_ID` | unset | Dispatcharr id of the changer channel. Unset: nothing is switched |
 | `CHANGER_DISPATCHARR_USER` / `CHANGER_DISPATCHARR_PASSWORD` | | Dispatcharr admin user for the tool (required when `DRY_RUN=0`). **Deprecated fallback:** `NCAAF_CHANGER_DISPATCHARR_USER` / `_PASSWORD` are read when the `CHANGER_` names are unset |
@@ -203,6 +205,9 @@ secrets by design (`redact()` on every line; clients never return URL fields).
   2 other). The one change in what the changer does is the hop at a scheduled stop, which is always on (see **Break hop**).
   `Scored.inputs` in the `cycle` line gains `home_conf`, `away_conf`, `home_record`, `away_record` and
   `listed_conference_teams`, whatever is set.
+- New optional settings `CHANNEL_CHANGES` and `COMMERCIAL_CHANGES`. Unset, both are `normal`, and `normal` differs from 0.1.0 in one
+  way: the ad-break hop waits until the changer has been on the game 180 s. `COMMERCIAL_CHANGES=more` and `CHANNEL_CHANGES=normal`
+  are the earlier behaviour exactly.
 - `TEAM_WEIGHTING` is deprecated. Use `PREFERENCE_ORDER=none`. `TEAM_WEIGHTING=0` still works in this release and writes a
   `deprecated` log line at start; it will be removed in a later release. If both are set and they disagree
   (`TEAM_WEIGHTING=0` with a `PREFERENCE_ORDER` other than `none`), start-up stops.
@@ -270,6 +275,31 @@ Each cycle (60 s):
 
 Every `cycle` log line prints the inputs (`pick.inputs`: margin, period, clock, win probability and its source, ranks,
 conference ids and records, `listed_conference_teams`).
+
+**Leaving a game: `CHANNEL_CHANGES` and `COMMERCIAL_CHANGES`.** Two independent settings, read once at start, in both sports and
+under every `PREFERENCE_ORDER`. They change how long the changer stays and when it will hop; they do not change which game
+ranks first.
+
+`CHANNEL_CHANGES` is about leaving for a better game. 900 and 300 are guesses; neither has been tried with a viewer watching.
+
+| Value | What the viewer gets |
+|---|---|
+| `fewer` | Stays on a game 900 s before a `leverage` or `better_tier` switch. Before period 3 (football's first half, hockey's first two periods) a game in which a listed team plays is not called decided because of win probability alone, so a lopsided listed game keeps its listed level and the changer does not leave it for a ranked one. A margin of `decided_margin_any` (25; NHL 4), `decided_min_margin` and the late-margin rule still decide it. From period 3 on, as `normal` |
+| `normal` | The dwell is 600 s; decided is as it always was |
+| `more` | The dwell is 300 s; decided is as it always was |
+
+The listed-team test is the one the `listed_teams` word uses, so with `PREFERENCE_ORDER=none` there is no listed team and the
+rule does nothing, and a game with no listed team is never affected. One function (`leverage.decided`) takes the fact, and
+every caller (the level, `Scored.decided`, the late-close shield, the upset test and the `only_listed` hold-out) passes the same
+one for the same game in the same cycle. Hysteresis, lock-in and the upset cut-in are unchanged.
+
+`COMMERCIAL_CHANGES` is about the ad-break hop only (see **Break hop**). The hop at a scheduled stop is not governed by it.
+
+| Value | What the viewer gets |
+|---|---|
+| `never` | No hop away in a commercial break, ever. The cycle line says `commercial_changes_never` when one would have fired |
+| `normal` | The ad-break hop fires only when the changer has been on the current game at least 180 s, however it got there: a switch, a return from a scheduled stop, a return from an earlier hop, or the first pick after start. The interval (`hop_min_interval_s`, 180) and the stay (`hop_min_stay_s`, 90) apply as before. The cycle line says `on_game_wait` while it waits |
+| `more` | As 0.1.0: no wait after arriving |
 
 **Listed conferences** (college football only; `LISTED_CONFERENCES`). A game's *count* is how many of its two teams are in a
 listed conference: 0, 1 or 2. Two teams of two different listed conferences count 2, as two teams of one do. ESPN's
@@ -393,11 +423,16 @@ upset alert); when the break ends it re-ranks normally (no forced return). Deter
   that game has had no play change for `hop_after_s` (30; per signal: after a score 75, or 45 for the NHL; after halftime 0). Other
   games are never "in a break": a play gap alone is not one.
 - **The rule** (`decider.py`, after halftime/final/lock-in, before dwell): current game in a break and at least
-  `hop_min_interval_s` (180) since the last hop, then take the first ranked game of the same tier or better that is in play
+  `hop_min_interval_s` (180) since the last hop, and `COMMERCIAL_CHANGES` allows it (see below), then take the first ranked game of the same tier or better that is in play
   (reason `hop`). For `hop_min_stay_s` (90) after a hop the tool stays (`hop_stay`). After that, while on a hop destination,
   dwell and hysteresis do not apply: the best in-play game ranked above the current one is taken (`hop_rerank`; taking the top
   pick ends the hop); otherwise it holds (`hop_hold`). A destination that goes to a break hops again, subject to the interval.
   Any ordinary switch ends the hop.
+- **`COMMERCIAL_CHANGES` governs this ad-break hop and nothing else**, including its exception for an upset alert from another
+  tier. `never` turns it off; `normal` adds the condition that the changer has been on the game (`Decider.since`) at least
+  `hop_arrival_wait_s` (180 s); `more` is the rule as written above. The hop at a scheduled stop below, its stand-ins and its
+  return (`hop_halftime`, `hop_hold`, `hop_rerank`) are on and unchanged under every value. A return from a hop or a scheduled
+  stop counts as arriving at the game, so under `normal` the hop that follows needs both the interval and the wait.
 - **Hop at a scheduled stop** (reason `hop_halftime`; football halftime, hockey intermission: ESPN status equal to the sport's
   `break_status_id`). A game is *at its stop* while ESPN's status says so, it is live, and it has not *resumed*. ESPN posts the
   second-half kickoff as a play while the status still says halftime (in 14 of 27 football halftimes in the author's logs), so
@@ -431,7 +466,13 @@ upset alert); when the break ends it re-ranks normally (no forced return). Deter
   the changer was never on (the `hop_hold` case). The memory is cleared when the changer arrives at that game or at the top
   pick, on any ordinary switch, when nothing is live, and when that game leaves the ranked list. The ad-break rule is
   unchanged for every hop that is not at a scheduled stop.
-- The `cycle` log line carries `hop: {current_in_break, in_play (top 5), hopped_from}`. Params: `hop_in_play_s`, `hop_after_s`,
+- The `cycle` log line carries `hop: {current_in_break, in_play (top 5), hopped_from, ad_hop_blocked_by}`. Next to it, `in_play_all` lists every
+  ranked game in play that cycle, not only the top 5 (log only; no rule reads it). `ad_hop_blocked_by`
+  says why an ad-break hop that would otherwise have fired this cycle did not: `null`, `"on_game_wait"` or
+  `"commercial_changes_never"`. It is set only when the game on screen is in a break, the interval allows a hop and a destination
+  exists; the decision reasons do not change and there is no new reason. The `start` line's `params` carry `channel_changes`,
+  `commercial_changes` and the numbers they set (`dwell_s`, `keep_listed_until_period`, `ad_break_hop`, `hop_arrival_wait_s`).
+  Params: `hop_in_play_s`, `hop_after_s`,
   `hop_after_by_signal`, `hop_min_interval_s`, `hop_min_stay_s`, `stop_resume_min_s`, `stop_resume_lost_s`, `hop_break_types` (`PlayState` is the per-game input to
   `Decider.step`).
 

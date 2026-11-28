@@ -58,7 +58,7 @@ class Params:
     conference_preference: str = PREFER_CONFERENCE      # prefer_conference | prefer_close_game | only_listed
     conference_head_start: float = DEFAULT_HEAD_START   # prefer_close_game only: leverage added at count 2, half at count 1
     both_conference_bonus: float = 0.15                 # prefer_conference / only_listed: added when both teams are listed
-    dwell_s: float = 600.0
+    dwell_s: float = 600.0              # CHANNEL_CHANGES sets this: fewer 900, normal 600, more 300
     hysteresis: float = 0.15
     lock_in_s: float = 180.0
     lock_in_margin: int = 8
@@ -76,6 +76,17 @@ class Params:
     hop_after_s: float = 30.0     # 2026-10-17 21:20Z: 60 s hopped ~45 s into the ad         # after an ESPN break signal on the current game, no play change this long = in a break
     hop_min_interval_s: float = 180.0  # at most one hop per this
     hop_min_stay_s: float = 90.0        # 2026-10-17 21:43Z: hopped and re-ranked back 20 s later; an ad pod is >= 90 s
+    # COMMERCIAL_CHANGES (changes.py) governs the ad-break hop only, never the hop at a scheduled stop. The defaults below are
+    # the behaviour before the setting existed: the hop is on and fires at once on arriving at a game.
+    ad_break_hop: bool = True            # False (`never`): the ad-break hop does not fire
+    hop_arrival_wait_s: float = 0.0      # the ad-break hop waits until the changer has been on the game this long (`normal`: 180)
+    # CHANNEL_CHANGES=fewer: before this period a game in which a listed team plays is not decided by win probability alone.
+    # 0 = off. Football's period 3 is the second half; hockey's is the third period.
+    keep_listed_until_period: int = 0
+    # The two settings as written (see changes.py), for the `start` log line. "" = Params built directly, not through the
+    # environment.
+    channel_changes: str = ""
+    commercial_changes: str = ""
     # Per-signal wait before a play gap counts as a break (a score is followed by the PAT and kickoff before the ad).
     hop_after_by_signal: dict = field(default_factory=lambda: {"score": 75.0, "halftime": 0.0})
     hop_break_types: tuple[str, ...] = ("Timeout", "End Period", "End of Half", "End of Game")
@@ -265,10 +276,10 @@ def _rank(side, ranks: dict[str, int], p: Params) -> int:
     return ranks.get(side.team_id) or side.rank
 
 
-def upset(g: Game, ranks: dict[str, int], p: Params) -> bool:
+def upset(g: Game, ranks: dict[str, int], p: Params, listed: bool = False) -> bool:
     """Live, second half or later, not decided, and the rank favourite (ranked <= top_rank, the other side unranked or at
-    least upset_rank_gap spots worse) is strictly trailing."""
-    if g.state != "in" or g.halftime or g.period < p.upset_period or decided(g, p):
+    least upset_rank_gap spots worse) is strictly trailing. `listed`: a listed team plays (see `decided`)."""
+    if g.state != "in" or g.halftime or g.period < p.upset_period or decided(g, p, listed):
         return False
     home, away = _rank(g.home, ranks, p), _rank(g.away, ranks, p)
     fav, other = (g.home, g.away) if home < away else (g.away, g.home)
@@ -286,13 +297,13 @@ def conference_count(g: Game, p: Params) -> int:
     return (g.home.conference_id in p.conferences) + (g.away.conference_id in p.conferences)
 
 
-def leverage(g: Game, ranks: dict[str, int], p: Params) -> float:
+def leverage(g: Game, ranks: dict[str, int], p: Params, listed: bool = False) -> float:
     value = closeness(g, p) * (p.base_weight + (1.0 - p.base_weight) * progress(g))
     if both_ranked(g, ranks, p):
         value += p.both_ranked_bonus
     if g.overtime and g.state == "in":
         value += p.overtime_bonus
-    if upset(g, ranks, p):
+    if upset(g, ranks, p, listed):
         value += p.upset_bonus
     count = conference_count(g, p)
     if count:
@@ -303,10 +314,15 @@ def leverage(g: Game, ranks: dict[str, int], p: Params) -> float:
     return round(value, 4)
 
 
-def decided(g: Game, p: Params) -> bool:
+def decided(g: Game, p: Params, listed: bool = False) -> bool:
+    """The game is over as a contest. `listed`: a listed team plays in it (`plays_listed`). Every caller passes the same fact
+    for a game, so the tier, the shield, the upset test and `Scored.decided` cannot disagree. With
+    `keep_listed_until_period` set (CHANNEL_CHANGES=fewer), a listed team's game is not decided by win probability alone
+    before that period; the margin rules still apply."""
     if g.margin < p.decided_min_margin:
         return False
-    wp = leader_wp(g, p)
+    kept = listed and g.period < p.keep_listed_until_period
+    wp = None if kept else leader_wp(g, p)
     if wp is not None and wp >= p.decided_wp:
         return True
     if g.margin >= p.decided_margin_any:
@@ -325,13 +341,18 @@ def listed_index(ch: Channel, listed: list[str], p: Params | None = None) -> int
     return best
 
 
+def plays_listed(ch: Channel, listed: list[str], p: Params) -> bool:
+    """A listed team plays in this channel's game: what the `listed_teams` word means. Never with weighting off."""
+    return listed_index(ch, listed, p) < len(listed)
+
+
 def _qualifies(word: str, g: Game, ch: Channel, listed: list[str], ranks: dict[str, int], p: Params) -> bool:
     if word == "listed_teams":
-        return listed_index(ch, listed, p) < len(listed)
+        return plays_listed(ch, listed, p)
     if word == "ranked_teams":
         return tier_ranked(g, ranks, p)
     if word == "upsets":
-        return upset(g, ranks, p)
+        return upset(g, ranks, p, plays_listed(ch, listed, p))
     if word == "listed_conferences":
         return conference_count(g, p) >= 1
     return False
@@ -340,7 +361,7 @@ def _qualifies(word: str, g: Game, ch: Channel, listed: list[str], ranks: dict[s
 def tier(g: Game, ch: Channel, listed: list[str], ranks: dict[str, int], p: Params) -> int:
     """The game's level: its position in `p.levels` of the first word it qualifies for; a decided game, or one that
     qualifies for none, is `p.rest_tier`. With nothing set: 0 listed, 1 ranked, 2 other."""
-    if not p.team_weighting or decided(g, p):
+    if not p.team_weighting or decided(g, p, plays_listed(ch, listed, p)):
         return p.rest_tier
     for i, word in enumerate(p.levels):
         if _qualifies(word, g, ch, listed, ranks, p):
@@ -351,7 +372,7 @@ def tier(g: Game, ch: Channel, listed: list[str], ranks: dict[str, int], p: Para
 def shield_eligible(g: Game, ch: Channel, listed: list[str], ranks: dict[str, int], p: Params) -> bool:
     """Undecided, and a listed team plays or `tier_ranked` passes: the same under every order. Never an upset or a
     conference alone."""
-    if decided(g, p):
+    if decided(g, p, plays_listed(ch, listed, p)):
         return False
     if not p.team_weighting:
         return True
@@ -360,17 +381,18 @@ def shield_eligible(g: Game, ch: Channel, listed: list[str], ranks: dict[str, in
 
 def score(g: Game, ch: Channel, listed: list[str], ranks: dict[str, int], p: Params) -> Scored:
     t = tier(g, ch, listed, ranks, p)
+    is_listed = plays_listed(ch, listed, p)
     home_wp, wp_source = home_win_prob(g, p)
     return Scored(
         game=g, channel=ch,
         tier=t,
-        leverage=leverage(g, ranks, p),
+        leverage=leverage(g, ranks, p, is_listed),
         closeness=round(closeness(g, p), 4),
         progress=round(progress(g), 4),
-        decided=decided(g, p),
+        decided=decided(g, p, is_listed),
         listed_index=listed_index(ch, listed, p),
         shielded=late_close(g, t, p, shield_eligible(g, ch, listed, ranks, p)),
-        upset=upset(g, ranks, p),
+        upset=upset(g, ranks, p, is_listed),
         inputs={
             "home_wp": home_wp, "wp_source": wp_source, "wp_carried": g.wp_carried, "margin": g.margin, "period": g.period, "clock_s": g.clock_s,
             "seconds_left": seconds_remaining(g), "home_rank": _rank(g.home, ranks, p), "away_rank": _rank(g.away, ranks, p),

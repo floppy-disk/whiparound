@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 
 from .breaks import END_PLAYS
 from .espn import PeriodRules
+from .changes import apply_changes
 from .leverage import Params
 
 # ESPN NHL play-type names, sampled live 2026-11-02: "Period End", "Period Start",
@@ -60,7 +61,7 @@ NCAAF = Sport(
     teamarr_league="college-football",
     period_s=900.0, regulation_periods=4, break_status_id="23", break_midgame=True, period_label="Q",
     end_plays=frozenset(END_PLAYS), log_name="cfb-changer.jsonl", logo_file="assets/logo.png",
-    params=Params(),
+    params=apply_changes(Params(), "normal", "normal"),
 )
 
 NHL = Sport(
@@ -72,16 +73,18 @@ NHL = Sport(
     period_s=1200.0, regulation_periods=3, break_status_id="22", break_midgame=False, period_label="P",
     end_plays=NHL_END_PLAYS, log_name="nhl-changer.jsonl", logo_file="assets/logo-nhl.png",
     has_conferences=False,
-    params=Params(
+    params=apply_changes(Params(
         decided_wp=0.99, decided_min_margin=2,   # 2 up: decided ~4 min out; 3 up: ~15 min; 1 up: never (pulled goalie)
         decided_margin_any=4, decided_margin_late=3, decided_late_s=600.0, lock_in_margin=1,
         shield_period=3, shield_margin=1, upset_period=3, upset_rank_gap=6,
         top_rank=8, both_ranked_rank=4, ranked_needs_both=True,
         hop_after_by_signal={"score": 45.0, "halftime": 0.0}, hop_break_types=NHL_HOP_BREAK_TYPES,
         wp_model="poisson",
-    ),
+    ), "normal", "normal"),
 )
 
+# A profile's `params` already carry CHANNEL_CHANGES=normal and COMMERCIAL_CHANGES=normal (see changes.py), so a process
+# started with neither set runs exactly the profile; `Params()` on its own is the behaviour before the settings existed.
 SPORTS = {s.key: s for s in (NCAAF, NHL)}
 
 

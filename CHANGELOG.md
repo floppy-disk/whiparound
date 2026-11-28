@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- The `cycle` log line carries `in_play_all`: every ranked game in play that cycle (`hop.in_play` stays the top 5).
+  Log only.
 - `PREFERENCE_ORDER`: which games come first, as a comma list of `listed_teams`, `ranked_teams`, `listed_conferences` and
   `upsets`. The default is `listed_teams,ranked_teams,listed_conferences`, which with nothing else set gives the
   ranking and log values of 0.1.0. A game's level is the first word of the order it qualifies for, numbered by position
@@ -25,6 +27,16 @@ All notable changes to this project are documented here. The format follows
   no live game carries a conference id. With no conference listed nothing changes except the new `Scored.inputs` keys.
 - The `start` log line carries `preference_order`. `Scored.inputs` (in the `cycle` line) carries `home_conf`, `away_conf`,
   `home_record`, `away_record` and `listed_conference_teams`, from ESPN's `team.conferenceId` and total record.
+- `CHANNEL_CHANGES` (`fewer`, `normal`, `more`): how readily the changer leaves a game for a better one. It sets the dwell
+  (`Params.dwell_s`: 900, 600 or 300 s) and, under `fewer`, new `Params.keep_listed_until_period` keeps a listed team's game
+  from being called decided on win probability alone before period 3 (football's second half, hockey's third period); the
+  margin rules still decide it. Games with no listed team, and `PREFERENCE_ORDER=none`, are not affected. 900 and 300 are
+  guesses, not tried with a viewer.
+- `COMMERCIAL_CHANGES` (`never`, `normal`, `more`): the ad-break hop only. `never` turns it off; `normal` waits until the changer
+  has been on the game 180 s (new `Params.ad_break_hop` and `hop_arrival_wait_s`); `more` is the earlier behaviour. The hop at a
+  scheduled stop is not governed. The `cycle` line's `hop` object gains `ad_hop_blocked_by` (`null`, `on_game_wait` or
+  `commercial_changes_never`) when the setting is in effect, and the `start` line's `params` carry both values and their numbers.
+  A bad value of either setting exits with status 2, naming the three.
 
 ### Deprecated
 
@@ -34,6 +46,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- With nothing set, the ad-break hop now waits until the changer has been on the game 180 s (`COMMERCIAL_CHANGES=normal`).
+  Set `COMMERCIAL_CHANGES=more` for the earlier behaviour. Nothing else about the changer's choices differs with
+  `CHANNEL_CHANGES` and `COMMERCIAL_CHANGES` unset.
 - At a scheduled stop (football halftime, hockey intermission) the changer now leaves for the best other game in play,
   whatever its tier, with the new reason `hop_halftime`; before, a listed team's game stayed on screen through its whole
   halftime. This also applies where the changer would otherwise take that game (start, game on screen gone or ended), and it
@@ -47,8 +62,7 @@ All notable changes to this project are documented here. The format follows
   at its stop: the changer stays (reason `hop_hold`) and goes there when it resumes. While waiting, a re-rank between other
   games needs a better level, an upset alert, or leverage `hysteresis` above the current game; the waited-on game is always
   taken once it is not at its stop. The `hop.hopped_from` field of the `cycle` line names the game being waited on, which may
-  be one the changer was never on. Ad-break hops are unchanged, and there is no new setting. This is the one change in what
-  the changer does when none of the new settings is set.
+  be one the changer was never on. Ad-break hops are unchanged by this entry, and the hop at a scheduled stop has no setting.
 
 ## 0.1.0 - first public release
 

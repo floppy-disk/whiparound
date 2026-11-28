@@ -114,10 +114,12 @@ def test_configure_params_writes_one_deprecated_line_and_sets_the_flags(tmp_path
 
 def test_configure_params_quiet_and_unchanged_with_nothing_set(tmp_path):
     path = tmp_path / "l.jsonl"
+    normal = dict(dwell_s=600.0, keep_listed_until_period=0, ad_break_hop=True, hop_arrival_wait_s=180.0,
+                  channel_changes="normal", commercial_changes="normal")   # CHANNEL_CHANGES / COMMERCIAL_CHANGES unset
     p = configure_params(NCAAF, {}, JsonlLog(path))
-    assert p == NCAAF.params and not path.exists()
+    assert p == replace(Params(), **normal) == replace(NCAAF.params, **normal) and not path.exists()
     n = configure_params(NHL, {}, JsonlLog(path))
-    assert n == NHL.params
+    assert n == replace(NHL.params, **normal)
 
 
 def test_configure_params_errors_raise_before_anything_is_logged(tmp_path):
