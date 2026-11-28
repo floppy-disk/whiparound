@@ -121,6 +121,10 @@ class Runner:
         self.rankings_refresh = timedelta(seconds=rankings_refresh_s)
         self.ring = SnapshotRing(delay_s)
         self.decider = Decider(params)
+        # Per cycle: the scheduled-stop signal was set aside for a game that has resumed (see `check_breaks`), and the game
+        # on screen was kept out of a break only for that reason (see `build_play_state`). Log only.
+        self.stop_signal_set_aside = False
+        self.halftime_signal_ignored = False
         self.docket: dict[str, Channel] = {}
         self.listed: list[str] = []
         self.ranks: dict[str, int] = {}
@@ -194,6 +198,10 @@ class Runner:
         ranked = rank_candidates(snap_games, self.docket, self.listed, self.ranks, self.params, keep=pinned)
         self.last_candidates = len(ranked)
         self.update_play_seen(snap_games, snap_at)
+        # Which games have resumed after a scheduled stop is settled first, from this cycle's plays: the break signal and the
+        # break state of the game on screen below depend on it, and `Decider.step` (which tracks the same facts again, to the
+        # same result) runs after them.
+        self.decider.track_stops(now, ranked, {s.event_id: self.in_play(s, snap_at) for s in ranked})
         # Break state of the game on screen is read before the decision, so the hop rule sees the latest video state.
         breaks = self.check_breaks(now, self.decider.current, ranked, snap_games)
         play_state = self.build_play_state(now, snap_at, ranked, breaks["video_in_break"])
@@ -218,6 +226,8 @@ class Runner:
         fields = {"current_in_break": play_state.get(on_screen, PlayState(False, False)).in_break,
                   "in_play": [s.event_id for s in ranked[:5] if play_state[s.event_id].in_play],
                   "hopped_from": self.decider.hopped_from}
+        if self.halftime_signal_ignored:    # the game on screen has resumed after halftime and ESPN's status has not caught up
+            fields["halftime_signal_ignored"] = True
         if self.params.commercial_changes:    # COMMERCIAL_CHANGES is in effect: say why an ad-break hop did not fire
             fields["ad_hop_blocked_by"] = self.decider.hop_blocked
         return fields
@@ -239,21 +249,33 @@ class Runner:
         seen = self.last_play_seen.get(event_id)
         return None if seen is None else (snap_at - seen[1]).total_seconds()
 
+    def in_play(self, s: Scored, snap_at: datetime) -> bool:
+        """A fresh play that is not itself a break play."""
+        age = self.play_age_s(s.event_id, snap_at)
+        lp = (s.game.last_play_type or "").lower()
+        return (age is not None and age <= self.params.hop_in_play_s
+                and not any(t.lower() in lp for t in self.params.hop_break_types))
+
     def build_play_state(self, now: datetime, snap_at: datetime, ranked: list[Scored], video_in_break: bool) -> dict[str, PlayState]:
         """In play = a fresh play that is not itself a break play. In a break: only for the game on screen (we cannot see
         the others' video, and a play gap alone is not a break): the video detector says so, or an ESPN break signal is
-        armed and the plays have stopped for hop_after_s."""
+        armed and the plays have stopped for hop_after_s. The scheduled-stop ("halftime") signal does not count for a game
+        the decider treats as resumed (`Decider.resumed`): its status lags the restart of play, and it is not in a break."""
         p, current = self.params, self.decider.current
+        self.halftime_signal_ignored = False
         out = {}
         for s in ranked:
             age = self.play_age_s(s.event_id, snap_at)
-            lp = (s.game.last_play_type or "").lower()
-            in_play = (age is not None and age <= p.hop_in_play_s
-                       and not any(t.lower() in lp for t in p.hop_break_types))
-            after = p.hop_after_by_signal.get(self.armed.reason, p.hop_after_s) if self.armed.armed(now) else None
+            armed = self.armed.armed(now)
+            resumed = s.event_id in self.decider.resumed
+            stale_stop = armed and resumed and self.armed.reason == "halftime"
+            after = p.hop_after_by_signal.get(self.armed.reason, p.hop_after_s) if armed and not stale_stop else None
             in_break = (s.event_id == current
                         and (video_in_break or (after is not None and age is not None and age >= after)))
-            out[s.event_id] = PlayState(in_play, in_break)
+            if s.event_id == current and not in_break and (stale_stop or self.stop_signal_set_aside):
+                # The stop signal would have put it in a break (it waits `hop_after_by_signal["halftime"]` s of no play).
+                self.halftime_signal_ignored = age is not None and age >= p.hop_after_by_signal.get("halftime", p.hop_after_s)
+            out[s.event_id] = PlayState(self.in_play(s, snap_at), in_break)
         return out
 
     def check_conference_ids(self, snap_games: list[Game]) -> None:
@@ -294,9 +316,16 @@ class Runner:
         """ESPN signals on the game on screen arm a window; the video detector (attached only while the changer channel
         is actually running, so it never opens a provider connection of its own) says whether a break is on."""
         signal_name = None
+        self.stop_signal_set_aside = False
         pick = next((s for s in ranked if s.event_id == current), None)
         if pick is not None:
-            signal_name = is_break_signal(self.prev_games.get(pick.event_id), pick.game, self.sport.end_plays)
+            prev = self.prev_games.get(pick.event_id)
+            signal_name = is_break_signal(prev, pick.game, self.sport.end_plays)
+            if signal_name == "halftime" and pick.event_id in self.decider.resumed:
+                # ESPN's status still says stop, but plays have been coming: the game is playing, so the status is not a
+                # break signal. What else the game says (a timeout, a period end) still is one.
+                self.stop_signal_set_aside = True
+                signal_name = is_break_signal(prev, pick.game, self.sport.end_plays, stop_resumed=True)
             if signal_name and not (self.armed.armed(now) and self.armed.reason == signal_name):
                 self.armed.arm(now, signal_name)
                 self.log.write("break_signal", event_id=pick.event_id, name=pick.game.short_name, signal=signal_name)

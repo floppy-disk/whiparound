@@ -42,15 +42,17 @@ def test_more_is_the_behaviour_before_the_setting_hops_at_once_and_returns_after
     assert 460 - 360 >= 90                      # the return is no sooner than hop_min_stay_s
 
 
-def test_normal_waits_180_s_on_the_game_after_arriving_then_hops(tmp_path):
+def test_normal_a_break_that_began_in_the_wait_is_never_hopped_however_long_it_lasts(tmp_path):
+    """The break of the logged sequence begins at 360, 20 s after the return at 340, and runs to the end. At 520 the 180 s
+    are over, but the break began inside them: no hop, and the log says why in a second, different value."""
     got = logged_sequence(tmp_path, "normal")
     arrived = 340                               # the return from the scheduled stop is an arrival
     assert got == COMMON_START + runs(
-        ("still_best", "1", "on_game_wait", 8),  # 360-500: in a break with game 2 in play, and not hopping
-        ("hop", "2", None, 1),                  # 520 = 340 + 180: the first cycle at or after 180 s on the game
-        ("hop_stay", "2", None, 4),
+        ("still_best", "1", "on_game_wait", 8),         # 360-500: in a break with game 2 in play, and not hopping
+        ("still_best", "1", "break_began_in_wait", 5),  # 520 (= 340 + 180) to 600: the wait is over, the break is old
     ), got
     assert 520 - arrived == 180
+    assert "hop" not in [r for r, _, _ in got]
 
 
 def test_never_does_not_hop_at_any_cycle_and_says_why(tmp_path):
@@ -176,3 +178,99 @@ def test_a_full_scheduled_stop_goes_out_swaps_stand_ins_and_comes_back_under_eve
         ("still_best", "1", 6),
     ), sim.seq()
     assert set(sim.blocked()) == {None}              # nothing was an ad-break hop that a setting held back
+
+
+# -- 5: under `normal`, only a break that began after the wait ran out is hopped ----------------------------------------
+def break_sim(tmp_path, commercial, times, break_at, games=two_listed):
+    sim = Sim(tmp_path, configured(commercial=commercial))
+    sim.run(times, games, break_at)
+    return sim
+
+
+def hops(sim, times):
+    return [t for t, (r, _) in zip(times, sim.seq()) if r == "hop"]
+
+
+def test_normal_a_break_from_40_s_to_180_s_is_not_hopped_at_180_s_or_after_and_the_log_value_changes_at_180(tmp_path):
+    times = list(range(0, 561, 20))
+    sim = break_sim(tmp_path, "normal", times, lambda t: 40 <= t <= 180 or t >= 400)
+    assert hops(sim, times) == [400]                 # only the second break, which began at 400, long after the wait
+    blocked = dict(zip(times, sim.blocked()))
+    assert [blocked[t] for t in range(40, 180, 20)] == ["on_game_wait"] * 7
+    assert blocked[180] == "break_began_in_wait"     # 180 s on the game: the wait is over, the break is not new
+    assert blocked[200] is None                      # the break has ended
+
+
+def test_normal_a_break_starting_at_170_s_and_lasting_to_300_s_is_never_hopped(tmp_path):
+    times = list(range(0, 481, 10))
+    sim = break_sim(tmp_path, "normal", times, lambda t: 170 <= t <= 300)
+    assert hops(sim, times) == []
+    blocked = dict(zip(times, sim.blocked()))
+    assert blocked[170] == "on_game_wait"
+    assert [blocked[t] for t in range(180, 301, 10)] == ["break_began_in_wait"] * 13
+    assert set(sim.seq()[1:]) == {("still_best", "1")}
+
+
+def test_normal_a_break_one_cycle_after_the_wait_is_hopped(tmp_path):
+    times = list(range(0, 301, 20))
+    sim = break_sim(tmp_path, "normal", times, lambda t: t >= 180)      # 180 s on the game: the wait is over at once
+    assert hops(sim, times) == [180]
+
+
+def test_normal_a_break_that_ends_for_a_cycle_inside_the_wait_is_a_new_break_after_it(tmp_path):
+    """The run of break cycles is what counts: a gap of one cycle ends it, and the break after the gap began later."""
+    times = list(range(0, 301, 20))
+    sim = break_sim(tmp_path, "normal", times, lambda t: 100 <= t <= 160 or t >= 200)
+    assert hops(sim, times) == [200]
+
+
+def test_normal_leaving_the_game_ends_the_run_and_a_return_starts_a_new_stay(tmp_path):
+    """On game 1 (arrived at 0) a break from 40 to 100 is not hopped. A break at 200 is (180 s on the game). On the return
+    at 300 the wait starts again, and a break that begins at 320 is not hopped even though it lasts past 480."""
+    times = list(range(0, 601, 20))
+    sim = break_sim(tmp_path, "normal", times, lambda t: 40 <= t <= 100 or t == 200 or t >= 320)
+    assert hops(sim, times) == [200]
+    blocked = dict(zip(times, sim.blocked()))
+    assert blocked[320] is None and blocked[380] == "on_game_wait"
+    assert blocked[480] == "break_began_in_wait" and blocked[600] == "break_began_in_wait"
+
+
+@pytest.mark.parametrize("brk,first", [(lambda t: 40 <= t <= 180, 40), (lambda t: 170 <= t <= 300, 170)])
+def test_more_in_the_same_worlds_hops_at_once(tmp_path, brk, first):
+    times = list(range(0, 481, 10))
+    sim = break_sim(tmp_path, "more", times, brk)
+    assert hops(sim, times)[0] == first
+    assert "break_began_in_wait" not in sim.blocked() and "on_game_wait" not in sim.blocked()
+
+
+def test_never_has_only_its_own_value(tmp_path):
+    times = list(range(0, 481, 10))
+    sim = break_sim(tmp_path, "never", times, lambda t: 40 <= t <= 300)
+    assert hops(sim, times) == [] and set(sim.blocked()) == {None, "commercial_changes_never"}
+
+
+# -- 6: the key is set only when there was a destination --------------------------------------------------------------
+@pytest.mark.parametrize("commercial", ["never", "normal"])
+def test_the_blocked_key_stays_empty_when_there_is_nowhere_to_hop_to(tmp_path, commercial):
+    """A break at 60 with game 1 alone: nothing was held back, so nothing is blamed. With a game to hop to, `never` blames
+    itself and `normal` blames the wait."""
+    alone = Sim(tmp_path, configured(commercial=commercial))
+    alone.run(range(0, 201, 20), lambda t: [fb("1", t)], lambda t: t == 60)
+    assert set(alone.blocked()) == {None}
+    with_dest = break_sim(tmp_path, commercial, list(range(0, 201, 20)), lambda t: t == 60)
+    assert dict(zip(range(0, 201, 20), with_dest.blocked()))[60] == ("commercial_changes_never" if commercial == "never"
+                                                                     else "on_game_wait")
+
+
+# -- 7: `never` returns to the waited-on game when its status moves on, with or without a fresh play -------------------
+@pytest.mark.parametrize("commercial", ["never", "normal", "more"])
+def test_the_return_when_the_status_moves_on_does_not_need_a_fresh_play(tmp_path, commercial):
+    """Game 1 is at its stop from 40 to 300 and its last play is the stale end of the half. At 300 the status moves on with no
+    new play (the kickoff is not posted yet): the changer goes back at once, under every value."""
+    def games(t):
+        return [fb("1", t, stop=40 <= t < 300, play="End of Half" if 40 <= t < 300 else "Rush", fresh=t < 40),
+                fb("2", t, wp=0.75, home_score=10, away_score=10, away_id="y")]
+    sim = Sim(tmp_path, configured(commercial=commercial))
+    sim.run(range(0, 401, 20), games)
+    assert sim.seq() == runs(("initial", "1", 1), ("still_best", "1", 1), ("hop_halftime", "2", 1), ("hop_stay", "2", 4),
+                             ("hop_hold", "2", 8), ("hop_rerank", "1", 1), ("still_best", "1", 5)), sim.seq()

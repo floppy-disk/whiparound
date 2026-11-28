@@ -318,10 +318,11 @@ def decided(g: Game, p: Params, listed: bool = False) -> bool:
     """The game is over as a contest. `listed`: a listed team plays in it (`plays_listed`). Every caller passes the same fact
     for a game, so the tier, the shield, the upset test and `Scored.decided` cannot disagree. With
     `keep_listed_until_period` set (CHANNEL_CHANGES=fewer), a listed team's game is not decided by win probability alone
-    before that period; the margin rules still apply."""
+    before that period and until its status says the scheduled stop (halftime, the intermission); the margin rules still
+    apply."""
     if g.margin < p.decided_min_margin:
         return False
-    kept = listed and g.period < p.keep_listed_until_period
+    kept = listed and g.period < p.keep_listed_until_period and not g.halftime
     wp = None if kept else leader_wp(g, p)
     if wp is not None and wp >= p.decided_wp:
         return True

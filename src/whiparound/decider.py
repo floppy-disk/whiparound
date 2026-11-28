@@ -35,9 +35,12 @@ class Decider:
         self.stop_since: dict[str, datetime] = {}
         self.resumed: set[str] = set()
         self.stop_last_in_play: dict[str, datetime] = {}   # when each such game was last seen in play
-        # Why an ad-break hop that would otherwise have fired this step did not (COMMERCIAL_CHANGES): None, "on_game_wait" or
-        # "commercial_changes_never". Reset at the start of every step; the runner logs it.
+        # Why an ad-break hop that would otherwise have fired this step did not (COMMERCIAL_CHANGES): None, "on_game_wait",
+        # "break_began_in_wait" or "commercial_changes_never". Reset at the start of every step; the runner logs it.
         self.hop_blocked: str | None = None
+        # When the break the game on screen is in began: the first step of an unbroken run of `in_break` for the current
+        # game. None when it is not in a break. Forgotten when the changer leaves the game (see `_take`).
+        self.break_since: datetime | None = None
 
     def pin(self, event_id: str, until: datetime) -> None:
         self.pinned, self.pin_until = event_id, until
@@ -48,18 +51,21 @@ class Decider:
     def _take(self, pick: Scored | None, now: datetime, reason: str) -> Decision:
         prev = self.current
         if pick is None:
-            self.current, self.since, self.hopped_from, self.waiting_on = None, None, None, None
+            self.current, self.since, self.hopped_from, self.waiting_on, self.break_since = None, None, None, None, None
             return Decision(None, prev is not None, reason, prev)
         switched = pick.event_id != prev
         if switched:
-            self.current, self.since = pick.event_id, now
+            self.current, self.since, self.break_since = pick.event_id, now, None
             if not reason.startswith("hop"):
                 self.hopped_from, self.waiting_on = None, None
             elif pick.event_id == self.waiting_on:
                 self.waiting_on = None
         return Decision(pick, switched, reason, prev, reason in ("hop", "hop_rerank", "hop_stay", "hop_halftime"))
 
-    def _track_stops(self, now: datetime, ranked: list[Scored], play_state: dict[str, PlayState]) -> None:
+    def track_stops(self, now: datetime, ranked: list[Scored], in_play: dict[str, bool]) -> None:
+        """Update `stop_since` and `resumed` from this cycle's ranking and which games are in play. `step` calls it, and the
+        runner calls it first, so the break signals it builds for the game on screen already know whether that game has
+        resumed *this* cycle. Calling it twice for the same `now` and the same facts changes nothing."""
         stopped = {s.event_id for s in ranked if s.game.halftime and s.game.live}
         for eid in set(self.stop_since) - stopped:
             del self.stop_since[eid]
@@ -67,8 +73,7 @@ class Decider:
         self.resumed &= stopped
         for eid in stopped:
             since = self.stop_since.setdefault(eid, now)
-            ps = play_state.get(eid)
-            if ps is not None and ps.in_play:
+            if in_play.get(eid, False):
                 self.stop_last_in_play[eid] = now
                 if (now - since).total_seconds() >= self.p.stop_resume_min_s:
                     self.resumed.add(eid)
@@ -77,7 +82,7 @@ class Decider:
 
     def _at_stop(self, s: Scored, play_state: dict[str, PlayState] | None) -> bool:
         """The game is at its scheduled stop: ESPN's status says so, it is live, and it has not resumed (see
-        `_track_stops`). Without play state the status alone decides."""
+        `track_stops`). Without play state the status alone decides."""
         if not (s.game.halftime and s.game.live):
             return False
         return play_state is None or s.event_id not in self.resumed
@@ -139,13 +144,28 @@ class Decider:
                 return hop
         return self._take(ranked[0], now, reason)
 
+    def _track_break(self, now: datetime, play_state: dict[str, PlayState]) -> None:
+        """Remember when the break the game on screen is in began (`break_since`): the first step of an unbroken run of
+        `in_break`. A step with no break ends the run; leaving the game does too (`_take`)."""
+        ps = play_state.get(self.current) if self.current is not None else None
+        if ps is None or not ps.in_break:
+            self.break_since = None
+        elif self.break_since is None:
+            self.break_since = now
+
     def _ad_hop_blocked(self, now: datetime) -> str | None:
         """COMMERCIAL_CHANGES: the reason the ad-break hop may not fire now, or None. `since` is when the changer arrived on
-        the game, however it got there. Not asked at a scheduled stop (`_stop_hop`), which the setting does not govern."""
+        the game, however it got there. Under a wait, only a break that began after the wait ran out is hopped: one that
+        began while it was running is not, however long it lasts. Not asked at a scheduled stop (`_stop_hop`), which the
+        setting does not govern."""
         if not self.p.ad_break_hop:
             return "commercial_changes_never"
-        if self.since is not None and (now - self.since).total_seconds() < self.p.hop_arrival_wait_s:
-            return "on_game_wait"
+        wait = self.p.hop_arrival_wait_s
+        if wait > 0 and self.since is not None:
+            if (now - self.since).total_seconds() < wait:
+                return "on_game_wait"
+            if self.break_since is not None and (self.break_since - self.since).total_seconds() < wait:
+                return "break_began_in_wait"
         return None
 
     def step(self, now: datetime, ranked: list[Scored], play_state: dict[str, PlayState] | None = None) -> Decision:
@@ -153,7 +173,8 @@ class Decider:
         by_id = {s.event_id: s for s in ranked}
         top = ranked[0] if ranked else None
         if play_state is not None:
-            self._track_stops(now, ranked, play_state)
+            self.track_stops(now, ranked, {eid: ps.in_play for eid, ps in play_state.items()})
+            self._track_break(now, play_state)
         if self.waiting_on is not None and self.waiting_on not in by_id:
             self.waiting_on = None    # the game waited on has ended or left the list
 

@@ -11,14 +11,14 @@ WPS = [0.5, 0.5, 0.55, 0.6, 0.7, 0.8, 0.9, 0.975]
 
 
 def scenario(seed):
-    """(times, scoreboard per cycle, video break per cycle): four games, two with a listed team, drifting over 25-45 cycles
-    of 20 s. Games go live and end, reach a scheduled stop, post fresh or stale plays, and the game on screen is in a video
+    """(times, scoreboard per cycle, video break per cycle): four games, two with a listed team, drifting over 60-120 cycles
+    of 20 s (20-40 minutes: long enough to outlast `fewer`'s 900 s stay). Games go live and end, reach a scheduled stop, post fresh or stale plays, and the game on screen is in a video
     break about a third of the cycles."""
     rnd = random.Random(seed)
     games = {eid: {"live": rnd.random() < 0.8, "period": rnd.randint(1, 4), "wp": rnd.choice(WPS), "stop": False,
                    "margin": rnd.choice([0, 3, 7, 10]), "rank": rnd.choice([99, 99, 8]), "fresh": True, "play": "Rush"}
              for eid in "1234"}
-    times = [20 * k for k in range(rnd.randint(25, 45))]
+    times = [20 * k for k in range(rnd.randint(60, 120))]
     boards, breaks = [], []
     for t in times:
         for g in games.values():
@@ -40,7 +40,29 @@ def scenario(seed):
     return times, boards, breaks
 
 
-def replay(tmp_path, params, seed):
+def calm_scenario(seed):
+    """Four live games that only drift in margin, win probability and rank (no stops, no breaks, no stale plays), over
+    120-160 cycles of 20 s (40-53 minutes). With nothing else moving the changer, what is left is the switch for a better
+    game, and it can come after the 900 s stay of `fewer`."""
+    rnd = random.Random(10_000 + seed)
+    games = {eid: {"period": 2, "wp": rnd.choice(WPS), "margin": rnd.choice([0, 3, 7, 10]), "rank": rnd.choice([99, 99, 8])}
+             for eid in "1234"}
+    times = [20 * k for k in range(rnd.randint(120, 160))]
+    boards = []
+    for t in times:
+        for g in games.values():
+            if rnd.random() < 0.03:
+                g["wp"] = rnd.choice(WPS)
+            if rnd.random() < 0.03:
+                g["margin"] = rnd.choice([0, 3, 7, 10, 14])
+            if rnd.random() < 0.004:
+                g["period"] = min(4, g["period"] + 1)
+        boards.append([fb(eid, t, period=g["period"], wp=g["wp"], home_score=10 + g["margin"], away_score=10,
+                          home_rank=g["rank"], away_id="y" + eid, home_id="h" + eid) for eid, g in games.items()])
+    return times, boards, [False] * len(times)
+
+
+def replay(tmp_path, params, seed, scenario=scenario):
     times, boards, breaks = scenario(seed)
     sim = Sim(tmp_path, params)
     for t, board, brk in zip(times, boards, breaks):
@@ -93,15 +115,47 @@ def test_normal_no_ad_break_hop_within_180_s_of_arriving_on_the_game_it_leaves(t
 
 
 def test_a_switch_for_a_better_game_comes_at_least_the_dwell_after_arriving(tmp_path):
-    """Whatever the value: 900, 600 or 300 s on the game before a `leverage` or `better_tier` switch."""
+    """Whatever the value: 900, 600 or 300 s on the game before a `leverage` or `better_tier` switch. The count of switches
+    checked and of cycles held by the dwell is asserted too, so the test cannot pass without reaching the stay (the first
+    version's 25-45 cycle scenarios never lasted 900 s, and it passed empty for `fewer`)."""
     for channel, dwell in (("fewer", 900), ("normal", 600), ("more", 300)):
         params = configured(channel=channel)
         assert params.dwell_s == dwell
+        checked = held = 0
         for seed in range(100):
-            times, sim = replay(tmp_path, params, seed)
+            times, sim = replay(tmp_path, params, seed, calm_scenario)
+            assert times[-1] >= 2380
             arrived = None
             for t, c in zip(times, sim.cycles()):
+                held += c["reason"] == "dwell"
                 if c["switched"] and c["reason"] in ("leverage", "better_tier"):
+                    checked += 1
                     assert t - arrived >= dwell, (channel, seed, t, arrived)
                 if c["switched"]:
                     arrived = t
+        assert checked >= 50 and held >= 300, (channel, checked, held)
+
+
+def test_normal_every_ad_break_hop_is_for_a_break_that_began_at_least_180_s_after_arriving(tmp_path):
+    """The break the hop answers is the unbroken run of in-break cycles of the game on screen, counted from the arrival; it
+    must have begun after the wait ran out."""
+    normal = configured(commercial="normal")
+    hops = 0
+    for seed in SEEDS:
+        times, sim = replay(tmp_path, normal, seed)
+        arrived, on_screen, run = {}, None, None
+        for t, c in zip(times, sim.cycles()):
+            if c["hop"]["current_in_break"]:
+                run = t if run is None else run
+            else:
+                run = None
+            if c["reason"] == "hop":
+                hops += 1
+                assert run - arrived[on_screen] >= 180, (seed, t, run, arrived[on_screen])
+            now_on = c["pick"]["event_id"] if c["pick"] else None
+            if c["switched"]:
+                run = None
+                if now_on is not None:
+                    arrived[now_on] = t
+            on_screen = now_on
+    assert hops >= 20, hops

@@ -172,3 +172,106 @@ def test_fewer_hockey_two_goals_are_not_decided_in_the_second_period_either_way(
     """decided_min_margin and the win-probability bar are unchanged: 2 up in the second period is not decided."""
     for channel in ("normal", "fewer"):
         assert trace(hockey(tmp_path, channel, period=2, lead=2)) == stays("1"), channel
+
+
+# -- 8: the keep ends when the game's status says its scheduled stop -----------------------------------------------------
+STOP_FROM, STOP_TO, ENDS = 1000, 1500, 2400
+
+
+def lopsided_with_a_stop(wp, lag):
+    """Listed game 1, 31-10 from 120 (win probability `wp`), kept under `fewer`. Its status says halftime from 1000 to 1500; the
+    second-half kickoff is posted `lag` s before the status moves on (a play while the status still says halftime). Ranked
+    game 3 is a close one in play throughout."""
+    def games(t):
+        ko = STOP_TO - lag
+        if t < 120:
+            a = fb("1", t, period=2, wp=0.5)
+        elif t < STOP_FROM:
+            a = fb("1", t, period=2, wp=wp, home_score=31, away_score=10)
+        elif t < ko:
+            a = fb("1", t, period=2, stop=True, wp=wp, home_score=31, away_score=10, play="End of Half", fresh=False)
+        elif t < STOP_TO:
+            a = fb("1", t, period=2, stop=True, wp=wp, home_score=31, away_score=10, play="Kickoff")
+        else:
+            a = fb("1", t, period=3, wp=wp, home_score=31, away_score=10)
+        return [a, fb("3", t, period=2 if t < STOP_TO else 3, wp=0.55, home_score=14, away_score=13, home_rank=10, away_id="r")]
+    return games
+
+
+@pytest.mark.parametrize("lag", [0, 80, 160])
+def test_fewer_a_lopsided_listed_game_is_left_at_the_stop_and_not_returned_to_at_the_kickoff(tmp_path, lag):
+    """The case: a lopsided listed game, 98.5 %, is decided by the win probability once the stop begins, so the changer leaves for the
+    ranked game at the stop as it would for any decided game, and the kickoff (posted before the status moves on, 80 and 160 s,
+    or with it) does not bring it back. It is on the ranked game through the third quarter."""
+    sim = Sim(tmp_path, configured(channel="fewer", commercial="never"))
+    sim.run(range(0, ENDS + 1, 20), lopsided_with_a_stop(0.985, lag))
+    assert sim.seq() == runs(("initial", "1", 1), ("still_best", "1", 49),     # through the first half, kept
+                             ("halftime", "3", 1),                             # 1000: the status says stop, decided: it goes
+                             ("still_best", "3", (ENDS - STOP_FROM) // 20)), sim.seq()
+
+
+@pytest.mark.parametrize("lag", [0, 80, 160])
+def test_fewer_the_same_game_at_90_percent_is_not_decided_and_is_returned_to_as_before(tmp_path, lag):
+    sim = Sim(tmp_path, configured(channel="fewer", commercial="never"))
+    sim.run(range(0, ENDS + 1, 20), lopsided_with_a_stop(0.90, lag))
+    seq = sim.seq()
+    back = (STOP_TO - lag) // 20          # the cycle of the kickoff play, or of the status moving on (lag 0)
+    assert seq[:51] == runs(("initial", "1", 1), ("still_best", "1", 49), ("hop_halftime", "3", 1))
+    assert seq[back] == ("hop_rerank", "1"), (lag, seq[back - 1: back + 2])
+    assert set(seq[back + 1:]) == {("still_best", "1")}
+
+
+def test_normal_leaves_the_lopsided_game_in_the_first_half_as_before(tmp_path):
+    """The comparison: with nothing kept, game 1 is decided from 120 and the changer leaves after the 600 s dwell."""
+    sim = Sim(tmp_path, configured(channel="normal", commercial="never"))
+    sim.run(range(0, ENDS + 1, 20), lopsided_with_a_stop(0.985, 80))
+    assert sim.seq()[:32] == runs(("initial", "1", 1), ("still_best", "1", 5), ("dwell", "1", 24), ("better_tier", "3", 1)) + [
+        ("still_best", "3")]
+
+
+# -- 9: fewer across the second to the third period with no stop observed ------------------------------------------------
+def test_fewer_football_the_status_never_says_stop_decided_from_the_third_period_and_no_flapping(tmp_path):
+    """Game 1 at 98.5 % in the second period, kept; the period turns over at 800 without the stop status being seen. From 800
+    it is decided: it holds the dwell (900 s since arriving) and the changer leaves once, at 900."""
+    def games(t):
+        p = 3 if t >= 800 else 2
+        a = fb("1", t, period=p, wp=0.985 if t >= 100 else 0.5, home_score=31 if t >= 100 else 10, away_score=10)
+        return [a, fb("3", t, period=p, wp=0.6, home_score=10, away_score=10, home_rank=10, away_id="r")] if t >= 60 else [a]
+    sim = Sim(tmp_path, configured(channel="fewer", commercial="never"))
+    sim.run(range(0, 1401, 20), games)
+    assert sim.seq() == runs(("initial", "1", 1), ("still_best", "1", 39), ("dwell", "1", 5), ("better_tier", "3", 1),
+                             ("still_best", "3", 25)), sim.seq()
+
+
+def test_fewer_hockey_the_period_turns_over_with_no_intermission_observed(tmp_path):
+    params = replace(configured(channel="fewer", sport=NHL), goals_per_60=0.6)
+    sim = Sim(tmp_path, params, rows=NHL_ROWS, sport=NHL)
+
+    def games(t):
+        p = 3 if t >= 800 else 2
+        out = [hk("1", t, period=p, clock_s=600.0, home_score=3 if t >= 100 else 0)]
+        if t >= 60:
+            out.append(hk("3", t, period=p, clock_s=600.0, home_score=1, away_score=1, home_rank=2, away_rank=3))
+        return out
+    sim.run(range(0, 1401, 20), games)
+    assert sim.seq() == runs(("initial", "1", 1), ("still_best", "1", 39), ("dwell", "1", 5), ("better_tier", "3", 1),
+                             ("still_best", "3", 25)), sim.seq()
+
+
+def test_fewer_hockey_the_intermission_ends_the_keep_too(tmp_path):
+    """The same rule for the intermission: a 3-goal lead (wp past decided_wp at this scoring rate) is decided from the first
+    cycle the status says intermission. (At real scoring rates the hockey keep rule never applies; see the README.)"""
+    params = replace(configured(channel="fewer", sport=NHL), goals_per_60=0.6)
+    sim = Sim(tmp_path, params, rows=NHL_ROWS, sport=NHL)
+
+    def games(t):
+        stop = 1000 <= t < 1100
+        p = 2 if t < 1100 else 3
+        out = [hk("1", t, period=p, clock_s=600.0, stop=stop, home_score=3 if t >= 100 else 0,
+                  play="End Period" if stop else "Shot", fresh=not stop)]
+        if t >= 60:
+            out.append(hk("3", t, period=p, clock_s=600.0, home_score=1, away_score=1, home_rank=2, away_rank=3))
+        return out
+    sim.run(range(0, 1201, 20), games)
+    assert sim.seq()[:50] == runs(("initial", "1", 1), ("still_best", "1", 49)), sim.seq()[:50]
+    assert sim.seq()[50] == ("halftime", "3") and set(sim.seq()[51:]) == {("still_best", "3")}, sim.seq()[48:53]

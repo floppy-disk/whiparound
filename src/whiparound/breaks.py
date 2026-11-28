@@ -238,13 +238,16 @@ def break_state(events: list[VideoEvent], now: datetime, p: BreakParams = BreakP
 END_PLAYS = {"End Period", "End of Half", "End of Game"}
 
 
-def is_break_signal(prev: Game | None, cur: Game, end_plays: frozenset | set = END_PLAYS) -> str | None:
+def is_break_signal(prev: Game | None, cur: Game, end_plays: frozenset | set = END_PLAYS,
+                    stop_resumed: bool = False) -> str | None:
+    """`stop_resumed`: the game has resumed play while ESPN's status still says the scheduled stop, so the status is not a
+    signal (every other one still is)."""
     if prev is not None:
         if (prev.home.score, prev.away.score) != (cur.home.score, cur.away.score):
             return "score"
         if prev.period != cur.period:
             return "period_end"
-    if cur.halftime:
+    if cur.halftime and not stop_resumed:
         return "halftime"
     if cur.last_play_type and "timeout" in cur.last_play_type.lower():
         return "timeout"

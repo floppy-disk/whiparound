@@ -30,11 +30,13 @@ All notable changes to this project are documented here. The format follows
 - `CHANNEL_CHANGES` (`fewer`, `normal`, `more`): how readily the changer leaves a game for a better one. It sets the dwell
   (`Params.dwell_s`: 900, 600 or 300 s) and, under `fewer`, new `Params.keep_listed_until_period` keeps a listed team's game
   from being called decided on win probability alone before period 3 (football's second half, hockey's third period); the
-  margin rules still decide it. Games with no listed team, and `PREFERENCE_ORDER=none`, are not affected. 900 and 300 are
+  margin rules still decide it, and so does the win probability once the game's status says the scheduled stop (halftime,
+  the intermission), so such a game is left at its stop and not returned to at the kickoff. Games with no listed team, and `PREFERENCE_ORDER=none`, are not affected. 900 and 300 are
   guesses, not tried with a viewer.
 - `COMMERCIAL_CHANGES` (`never`, `normal`, `more`): the ad-break hop only. `never` turns it off; `normal` waits until the changer
-  has been on the game 180 s (new `Params.ad_break_hop` and `hop_arrival_wait_s`); `more` is the earlier behaviour. The hop at a
-  scheduled stop is not governed. The `cycle` line's `hop` object gains `ad_hop_blocked_by` (`null`, `on_game_wait` or
+  has been on the game 180 s and hops only for a break that began after that wait, never for one that began during it, however
+  long it lasts (new `Params.ad_break_hop` and `hop_arrival_wait_s`); `more` has no wait. The hop at a
+  scheduled stop is not governed. The `cycle` line's `hop` object gains `ad_hop_blocked_by` (`null`, `on_game_wait`, `break_began_in_wait` or
   `commercial_changes_never`) when the setting is in effect, and the `start` line's `params` carry both values and their numbers.
   A bad value of either setting exits with status 2, naming the three.
 
@@ -47,8 +49,8 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 
 - With nothing set, the ad-break hop now waits until the changer has been on the game 180 s (`COMMERCIAL_CHANGES=normal`).
-  Set `COMMERCIAL_CHANGES=more` for the earlier behaviour. Nothing else about the changer's choices differs with
-  `CHANNEL_CHANGES` and `COMMERCIAL_CHANGES` unset.
+  Set `COMMERCIAL_CHANGES=more` to remove the wait. The other changes with nothing set are in the bullets below: the hop
+  at a scheduled stop, and a resumed game no longer counting as in a break on its status alone.
 - At a scheduled stop (football halftime, hockey intermission) the changer now leaves for the best other game in play,
   whatever its tier, with the new reason `hop_halftime`; before, a listed team's game stayed on screen through its whole
   halftime. This also applies where the changer would otherwise take that game (start, game on screen gone or ended), and it
@@ -63,6 +65,10 @@ All notable changes to this project are documented here. The format follows
   games needs a better level, an upset alert, or leverage `hysteresis` above the current game; the waited-on game is always
   taken once it is not at its stop. The `hop.hopped_from` field of the `cycle` line names the game being waited on, which may
   be one the changer was never on. Ad-break hops are unchanged by this entry, and the hop at a scheduled stop has no setting.
+- A game that has resumed after a scheduled stop (ESPN's status still says halftime) is no longer flagged as in a break on account
+  of that status, so the changer no longer leaves it a cycle after returning to it. A timeout, a score, a period end and the
+  video detector still count for it. The `hop` object of the `cycle` line carries `halftime_signal_ignored: true` on the cycles
+  where that signal alone would have flagged it.
 
 ## 0.1.0 - first public release
 
