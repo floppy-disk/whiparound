@@ -103,6 +103,11 @@ def test_404_and_slate_unconfigured(make_api):
 def test_one_log_line_per_request_without_body(make_api, rec):
     api = make_api()
     call(api, "POST", "/pin", {"event_id": "SECRET-ID", "minutes": 5})
+    # The server thread logs the request after it has sent the reply, so the line can land a moment later.
+    deadline = time.monotonic() + 1
+    while not any(e == "api_request" for e, _ in rec.logs) and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert [e for e, _ in rec.logs].count("api_request") == 1
     event, fields = rec.logs[-1]
     assert event == "api_request" and fields["method"] == "POST" and fields["path"] == "/pin"
     assert fields["status"] == 204 and "ms" in fields and "SECRET-ID" not in json.dumps(rec.logs)
