@@ -1,5 +1,5 @@
 """Stage 3, March: conference finals, the NCAA Tournament and seed upsets (ncaam and ncaaw only). Parsed from the real
-samples; no live March game has been seen, so every rule here is the brief's, not a measurement."""
+samples; no live March game has been seen, so every rule here is a design choice, not a measurement."""
 import copy
 import json
 import random

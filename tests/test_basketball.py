@@ -1,6 +1,6 @@
 """The three basketball profiles (nba, ncaam, ncaaw): values, the clocks, the shield by time left, decided / lock-in / upset
 at each sport's numbers, break signals, USE_RANKS, CHANNEL_CHANGES=fewer, the event note, and the real ESPN samples.
-Every number asserted is a starting guess from the brief, not a measured result."""
+Every number asserted is a starting guess, not a measured result."""
 import json
 from dataclasses import replace
 from datetime import timedelta
