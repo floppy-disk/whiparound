@@ -93,12 +93,25 @@ def _record(c: dict) -> str | None:
     return None
 
 
-def _note(comp: dict) -> str | None:
-    for n in comp.get("notes") or []:
-        headline = n.get("headline") if isinstance(n, dict) else None
+def _dict(x) -> dict:
+    """`x` if it is a dict, else {}: ESPN's odd shapes are treated as absent."""
+    return x if isinstance(x, dict) else {}
+
+
+def _headlines(comp: dict) -> list[str]:
+    """Every non-empty `notes[].headline`, in order. `notes` that is not a list, and entries that are not dicts, are absent."""
+    notes = comp.get("notes")
+    out = []
+    for n in notes if isinstance(notes, list) else []:
+        headline = _dict(n).get("headline")
         if isinstance(headline, str) and headline.strip():
-            return headline.strip()
-    return None
+            out.append(headline.strip())
+    return out
+
+
+def _note(comp: dict) -> str | None:
+    heads = _headlines(comp)
+    return heads[0] if heads else None
 
 
 def _round(note: str | None) -> str | None:
@@ -106,15 +119,19 @@ def _round(note: str | None) -> str | None:
     return note.rsplit(" - ", 1)[1].strip() if note and " - " in note else None
 
 
-def _side(c: dict, tournament: bool = False) -> Side:
+FINAL_ROUNDS = frozenset({"final", "finals", "championship", "championship game"})
+FINAL_MONTHS = (2, 3)    # a conference tournament is played in February or March; a November event's "Final" is not one
+
+
+def _side(c: dict, tournament: bool = False, seeded: bool = True) -> Side:
     team = c.get("team") or {}
     rank = (c.get("curatedRank") or {}).get("current")
-    if tournament:     # in the NCAA Tournament curatedRank is the seed, not a poll rank
+    if tournament:     # a post-season game's curatedRank is the seed (NCAA Tournament) or unknown (NIT): never a poll rank
         seed = _int(rank, 0)
         return Side(
             team_id=str(team.get("id") or ""), abbrev=str(team.get("abbreviation") or ""), score=_int(c.get("score")),
             rank=UNRANKED, conference_id=str(team.get("conferenceId") or ""), record=_record(c),
-            seed=seed if 1 <= seed <= 16 else None,
+            seed=seed if seeded and 1 <= seed <= 16 else None,
         )
     return Side(
         team_id=str(team.get("id") or ""),
@@ -129,8 +146,10 @@ def _side(c: dict, tournament: bool = False) -> Side:
 def parse_scoreboard(data: dict, rules: PeriodRules = PeriodRules()) -> list[Game]:
     games = []
     for ev in data.get("events") or []:
-        comps = ev.get("competitions") or [{}]
-        comp = comps[0]
+        if not isinstance(ev, dict):
+            continue
+        comps = ev.get("competitions")
+        comp = _dict(comps[0]) if isinstance(comps, list) and comps else {}
         competitors = comp.get("competitors") or []
         home = next((c for c in competitors if c.get("homeAway") == "home"), None)
         away = next((c for c in competitors if c.get("homeAway") == "away"), None)
@@ -143,7 +162,7 @@ def parse_scoreboard(data: dict, rules: PeriodRules = PeriodRules()) -> list[Gam
         prob = last_play.get("probability") or {}
         home_wp = prob.get("homeWinPercentage")
         seconds_left = prob.get("secondsLeft")
-        date_str = ev.get("date") or ""
+        date_str = ev.get("date") if isinstance(ev.get("date"), str) else ""
         try:
             date = datetime.fromisoformat(date_str.replace("Z", "+00:00")).astimezone(timezone.utc)
         except ValueError:
@@ -152,15 +171,16 @@ def parse_scoreboard(data: dict, rules: PeriodRules = PeriodRules()) -> list[Gam
         home_side, away_side = _side(home), _side(away)
         conference_final = ncaa_tournament = False
         if rules.march:
-            slug = str((ev.get("season") or {}).get("slug") or "")
+            slug = str(_dict(ev.get("season")).get("slug") or "")
             tid = str(comp.get("tournamentId") or ev.get("tournamentId") or "")
             ncaa_tournament = slug == "post-season" and bool(rules.tournament_id) and tid == rules.tournament_id
-            if ncaa_tournament:
-                home_side, away_side = _side(home, True), _side(away, True)
+            if slug == "post-season":    # the NCAA Tournament's number is a seed; in any other post-season event it is unknown
+                home_side, away_side = _side(home, True, ncaa_tournament), _side(away, True, ncaa_tournament)
             conference_final = (
-                (comp.get("type") or {}).get("abbreviation") == "TRNMNT" and slug == "regular-season"
-                and _round(note) == "Final" and bool(home_side.conference_id)
-                and home_side.conference_id == away_side.conference_id)
+                _dict(comp.get("type")).get("abbreviation") == "TRNMNT" and slug == "regular-season"
+                and date.month in FINAL_MONTHS
+                and any((_round(h) or "").lower() in FINAL_ROUNDS for h in _headlines(comp))
+                and bool(home_side.conference_id) and home_side.conference_id == away_side.conference_id)
         games.append(Game(
             event_id=str(ev.get("id") or ""),
             name=str(ev.get("name") or ""),

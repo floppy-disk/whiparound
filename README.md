@@ -504,13 +504,26 @@ samples, and the NCAA Tournament's seed in `curatedRank` likewise; every rule be
   bonus and the Discord alert, which names the seeds: `(12) AAA 45 – (5) BBB 41, H2 12:03`). It does not depend on `USE_RANKS`.
 - **`TOURNAMENT_UPSETS`.** `cut_in` (default): a level directly above `ncaa_tournament` holds tournament games with a seed upset on,
   and the upset cut-in (otherwise only with `upsets` written) fires for it: the top pick is such a game at a better level than the
-  game on screen, so it is taken before the minimum stay, after lock-in, with reason `upset`. A listed team's game and a shielded
-  game keep precedence. `head_start`: no such level; the `upset` bonus only.
+  game on screen, so it is taken before the minimum stay, after lock-in, with reason `upset`. A listed team's game keeps
+  precedence through its level. This cut-in never takes the changer off a game that is shielded (the ordinary rules decide then), and
+  after one it cannot fire again until `dwell_s` has passed, so two games trading a lead do not bounce the changer every minute.
+  `head_start`: no such level; the `upset` bonus only.
+- **Conference finals** are recognised by any of the event's note headlines whose round, compared without case, is `Final`, `Finals`,
+  `Championship` or `Championship Game`, with the teams in one conference, and only for games dated in February or March (a
+  November event's "Final" is not one). A semifinal never counts. Odd shapes in these fields (a `notes` that is not a list, say) are
+  treated as absent and never stop the rest of the scoreboard from parsing.
+- **Other post-season games** (the NIT and the like): `curatedRank` is not read as a poll rank (`Side.rank` is 99) and gives no seed;
+  the AP poll still applies to such a game as to any other.
 - The pick's log `inputs` carry `home_seed` and `away_seed` for tournament games (absent otherwise).
 
-**Unproven:** halftime's status id in basketball (`23` is assumed, as football; it was not seen live); every number in the table
+**Unproven:** halftime's status id in basketball (`23` is assumed, as football; it was not seen live); what `curatedRank` holds in a
+men's NIT game (nobody has seen one; the women's sample has none, and it is not read there); every number in the table
 above; the NBA's play types (one game was sampled); the AP poll and conference ids on the college feeds come from one
 season's samples.
+
+**Conference aliases** (basketball names only): `MAAC` and `Metro Atlantic Athletic Conference` (13), `Atlantic 10` and `A-10` (3),
+`WAC` and `Western Athletic Conference` (30; ESPN's list calls it UAC, its March notes say "WAC"), `ASUN` (46), `America East` (1) and
+`C-USA` (11) resolve like the short name, case-insensitively. Football has no aliases.
 
 **Conference groups.** With `;` in `LISTED_CONFERENCES` each group is its own level, in the order written, at the place
 `listed_conferences` holds in `PREFERENCE_ORDER`; `tier_word` is then "listed conference 1", "listed conference 2" and so on (with

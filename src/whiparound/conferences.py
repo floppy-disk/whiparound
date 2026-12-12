@@ -79,6 +79,7 @@ class ConferenceTable:
     major_names: str
     midmajor: tuple[str, ...] = ()           # () : the word does not exist for this table
     midmajor_names: str = ""
+    aliases: tuple[tuple[str, str], ...] = ()    # (name people type, id): resolves exactly like the short name
 
     @property
     def by_name(self) -> dict[str, str]:
@@ -86,22 +87,31 @@ class ConferenceTable:
         for _id, short, full in self.entries:
             out[" ".join(short.lower().split())] = _id
             out[" ".join(full.lower().split())] = _id
+        for name, _id in self.aliases:
+            out[" ".join(name.lower().split())] = _id
         return out
 
     def accepted(self) -> str:
         words = f", major ({self.major_names})"
         if self.midmajor:
             words += f", midmajor ({self.midmajor_names})"
-        return ", ".join(short for _, short, _ in self.entries) + words + ", the full names, or a numeric ESPN conference id"
+        aliases = f", the aliases {', '.join(name for name, _ in self.aliases)}" if self.aliases else ""
+        return (", ".join(short for _, short, _ in self.entries) + words + aliases
+                + ", the full names, or a numeric ESPN conference id")
 
+
+# Names people type for the basketball tables. ESPN's list calls 13 "Metro" and 30 "UAC"; its March notes say "MAAC" and "WAC".
+BASKETBALL_ALIASES = (("MAAC", "13"), ("Metro Atlantic Athletic Conference", "13"), ("Atlantic 10", "3"), ("A-10", "3"),
+                      ("WAC", "30"), ("Western Athletic Conference", "30"), ("ASUN", "46"), ("America East", "1"),
+                      ("C-USA", "11"))
 
 FOOTBALL = ConferenceTable("football", CONFERENCES, MAJOR, "ACC, Big 12, Big Ten, SEC")
 MENS_BASKETBALL = ConferenceTable("men's basketball", MENS_BASKETBALL_CONFERENCES, BASKETBALL_MAJOR,
                                   "ACC, Big 12, Big Ten, SEC, Big East", BASKETBALL_MIDMAJOR,
-                                  "A10, American, Mountain West, WCC, MVC, Pac-12, CAA, Sun Belt")
+                                  "A10, American, Mountain West, WCC, MVC, Pac-12, CAA, Sun Belt", BASKETBALL_ALIASES)
 WOMENS_BASKETBALL = ConferenceTable("women's basketball", WOMENS_BASKETBALL_CONFERENCES, BASKETBALL_MAJOR,
                                     "ACC, Big 12, Big Ten, SEC, Big East", BASKETBALL_MIDMAJOR,
-                                    "A10, American, Mountain West, WCC, MVC, Pac-12, CAA, Sun Belt")
+                                    "A10, American, Mountain West, WCC, MVC, Pac-12, CAA, Sun Belt", BASKETBALL_ALIASES)
 TABLES = {"football": FOOTBALL, "mens_basketball": MENS_BASKETBALL, "womens_basketball": WOMENS_BASKETBALL}
 
 

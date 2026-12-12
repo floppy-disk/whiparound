@@ -21,7 +21,8 @@ All notable changes to this project are documented here. The format follows
   playoff seed 6 or better" the ranked tier.
 - `Game.note`: the event's first `notes[].headline`, parsed for the basketball profiles only; appended in brackets to the Discord
   switch post and written as `note` in the pick's `inputs` when present. A label, no rule.
-- The `start` log line's `params` carry the two new fields, `shield_late_s` and `fewer_keep_period`, for every sport.
+- The `start` log line's `params` carry six new keys for every sport, each at a value that means "as before" outside the sports that
+  use it: `shield_late_s`, `fewer_keep_period`, `conference_groups`, `march`, `tournament_upsets` and `tournament_upset_seed_gap`.
 - `LISTED_CONFERENCES` for `ncaam` and `ncaaw`: names resolve against each profile's own Division I table (ACC is id 2 in
   basketball, 1 in football); the two tables differ only in the Summit League (49 men's, 47 women's). `major` per table
   (basketball: ACC, Big 12, Big Ten, SEC, Big East) and a new `midmajor`, basketball only (A10, American, Mountain West, WCC,
@@ -41,8 +42,22 @@ All notable changes to this project are documented here. The format follows
   value exits with status 2). No live March game has been seen: all of it is from one season's samples.
 - Pick `inputs` carry `home_seed` and `away_seed` for NCAA Tournament games.
 
+- Conference aliases for the two basketball tables (not football): `MAAC` and `Metro Atlantic Athletic Conference` (13), `Atlantic 10`
+  and `A-10` (3), `WAC` and `Western Athletic Conference` (30), `ASUN` (46), `America East` (1), `C-USA` (11). Case-insensitive, and the
+  same id as the short name, so listing both in two groups is the usual duplicate error.
+
 ### Changed
 
+- Three deliberate differences for football and hockey (their ranking and switching are otherwise unchanged): the `conference_config`
+  log line, when conferences are in effect, gains a `groups` key; `PREFERENCE_ORDER` accepts `ncaa_tournament` and `conference_finals`
+  and ignores them with one `preference_words_ignored` log line, where before any unknown word was a start-up error; and
+  `LISTED_CONFERENCES` accepts `;` groups.
+- The seed-upset cut-in (NCAA Tournament) does not take the changer off a shielded game, and fires again only after the minimum stay
+  (`dwell_s`) since the last such cut-in. Football's `upsets` cut-in is unchanged.
+- A conference final is recognised by any note headline, whose round (case-insensitive) is `Final`, `Finals`, `Championship` or
+  `Championship Game`, and only for games dated in February or March. Notes, season and competition type of an odd shape are treated
+  as absent. In a post-season game that is not the NCAA Tournament, `curatedRank` is neither a poll rank nor a seed.
+- The NBA standings are not fetched when team weighting is off (`PREFERENCE_ORDER=none`), even with `USE_RANKS=1`; hockey still fetches.
 - The college basketball profiles' level numbering now contains the March levels (the default order changed); `ncaaf`, `nhl` and
   `nba` numbering is unchanged.
 - `NBA.params` itself carries `use_ranks=False`, so a runner built from the profile matches the default container.

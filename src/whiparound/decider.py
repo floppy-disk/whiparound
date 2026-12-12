@@ -41,6 +41,9 @@ class Decider:
         # When the break the game on screen is in began: the first step of an unbroken run of `in_break` for the current
         # game. None when it is not in a break. Forgotten when the changer leaves the game (see `_take`).
         self.break_since: datetime | None = None
+        # When the last tournament seed-upset cut-in fired: another waits until `dwell_s` has passed (two games trading a lead
+        # must not take the changer back and forth every cycle).
+        self.tournament_cut_at: datetime | None = None
 
     def pin(self, event_id: str, until: datetime) -> None:
         self.pinned, self.pin_until = event_id, until
@@ -259,10 +262,17 @@ class Decider:
 
         # Upset cut-in (only when PREFERENCE_ORDER names `upsets`): the top pick is an upset at a better level than the
         # game on screen. It does not wait for the dwell. Lock-in and the hop block above keep precedence.
-        # The same for a seed upset in an NCAA Tournament game when TOURNAMENT_UPSETS=cut_in (its own level above the tournament's).
-        if top.upset and top.tier < cur.tier and (
-                self.p.upsets_active or (self.p.tournament_cut_in and top.game.ncaa_tournament)):
-            return self._take(top, now, "upset")
+        if top.upset and top.tier < cur.tier:
+            if top.game.ncaa_tournament and self.p.tournament_cut_in:
+                # A seed upset in an NCAA Tournament game (TOURNAMENT_UPSETS=cut_in; its own level above the tournament's). It
+                # leaves a shielded game alone, and fires again only after the minimum stay since the last such cut-in.
+                waited = (self.tournament_cut_at is None
+                          or (now - self.tournament_cut_at).total_seconds() >= self.p.dwell_s)
+                if not cur.shielded and waited:
+                    self.tournament_cut_at = now
+                    return self._take(top, now, "upset")
+            elif self.p.upsets_active:
+                return self._take(top, now, "upset")
 
         if self.since is not None and (now - self.since).total_seconds() < self.p.dwell_s:
             return self._take(cur, now, "dwell")

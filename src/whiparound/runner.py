@@ -508,8 +508,9 @@ class Runner:
 
 
 def needs_standings(params: Params) -> bool:
-    """The standings feed is read when ranks count (playoff seeds) or the win-probability model needs the scoring rate."""
-    return params.use_ranks or params.wp_model == "poisson"
+    """The standings feed is read when ranks count (playoff seeds; with team weighting off they count for nothing) or the
+    win-probability model needs the scoring rate. Always asked of the configured params, never the profile's."""
+    return (params.use_ranks and params.team_weighting) or params.wp_model == "poisson"
 
 
 def parse_use_ranks(raw: str | None, default: bool) -> bool:

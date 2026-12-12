@@ -82,6 +82,9 @@ def test_use_ranks_1_on_the_nba_reads_the_standings_once_per_refresh(tmp_path, s
     (NBA, {}, False), (NBA, {"USE_RANKS": "0"}, False), (NBA, {"USE_RANKS": "1"}, True),
     (NHL, {}, True), (NHL, {"USE_RANKS": "0"}, True),      # hockey needs the scoring rate whatever the ranks say
     (NCAAF, {}, False),
+    (NBA, {"USE_RANKS": "1", "PREFERENCE_ORDER": "none"}, False),     # ranks count for nothing with no preferences
+    (NBA, {"USE_RANKS": "1", "TEAM_WEIGHTING": "0"}, False),
+    (NHL, {"PREFERENCE_ORDER": "none"}, True),
 ])
 def test_main_opens_a_standings_client_only_when_it_will_be_read(monkeypatch, tmp_path, sport, env, opened):
     bases = []
@@ -100,3 +103,13 @@ def test_main_opens_a_standings_client_only_when_it_will_be_read(monkeypatch, tm
         monkeypatch.delenv("USE_RANKS", raising=False)
     assert runner_mod.main() == 0
     assert ("https://site.web.api.espn.com" in bases) is opened
+
+
+def test_nba_with_ranks_on_but_no_preferences_sends_no_standings_request(tmp_path, standings_server):
+    requests, url = standings_server
+    with make_http_client(url, 5) as http:
+        sim = nba_sim(tmp_path, http, USE_RANKS="1", PREFERENCE_ORDER="none")
+        assert sim.runner.params.use_ranks is True and sim.runner.params.team_weighting is False
+        sim.cycle(0, [game(0)])
+        sim.runner.refresh_rankings(sim.runner.ranks_at + timedelta(days=2))
+    assert requests == [] and sim.runner.ranks == {}
