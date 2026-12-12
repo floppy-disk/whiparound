@@ -24,7 +24,7 @@ from .leverage import Params, PlayState, Scored, params_dict, rank_candidates
 from .log import JsonlLog
 from .changes import CHANNEL, CHANNEL_VALUES, COMMERCIAL, COMMERCIAL_VALUES, apply_changes, parse_setting
 from .conferences import TABLES, resolve_conferences
-from .preferences import resolve_preferences
+from .preferences import parse_tournament_upsets, resolve_preferences
 from .sport import NCAAF, Sport, get_sport, scoreboard_dates
 from .standings import StandingsClient, split_url
 from .streams import StreamMemory
@@ -307,7 +307,9 @@ class Runner:
                            home_rank=s.inputs["home_rank"], away_rank=s.inputs["away_rank"], leverage=s.leverage)
             clock = f"{int(g.clock_s) // 60}:{int(g.clock_s) % 60:02d}"
             fav_rank = s.inputs["home_rank"] if fav is g.home else s.inputs["away_rank"]
-            text = (f"⚠ Upset alert: {dog.abbrev} {dog.score} – #{fav_rank} {fav.abbrev} {fav.score}, "
+            sides = (f"({dog.seed}) {dog.abbrev} {dog.score} – ({fav.seed}) {fav.abbrev} {fav.score}" if g.ncaa_tournament
+                     else f"{dog.abbrev} {dog.score} – #{fav_rank} {fav.abbrev} {fav.score}")   # tournament: seeds, not ranks
+            text = (f"⚠ Upset alert: {sides}, "
                     f"{self.sport.period_label}{g.period} {clock}" + (" [dry run]" if self.dry_run else ""))
             if self.webhook:
                 try:
@@ -520,7 +522,8 @@ def configure_params(sport: Sport, environ, log: JsonlLog) -> Params:
     """The sport's Params with the settings from the environment applied. `PREFERENCE_ORDER` and the retired
     `TEAM_WEIGHTING` (see preferences.py) raise ValueError on a bad value before anything is logged, and so do
     `CHANNEL_CHANGES` and `COMMERCIAL_CHANGES` (changes.py), which apply under every order, and the conference settings, but only where they are in effect; setting `TEAM_WEIGHTING` at all writes one `deprecated` line."""
-    prefs = resolve_preferences(environ.get("PREFERENCE_ORDER"), environ.get("TEAM_WEIGHTING"))
+    prefs = resolve_preferences(environ.get("PREFERENCE_ORDER"), environ.get("TEAM_WEIGHTING"), sport.default_order, sport.march)
+    tournament_upsets = parse_tournament_upsets(environ.get("TOURNAMENT_UPSETS")) if sport.march else None   # read only here
     channel_changes = parse_setting(CHANNEL, environ.get(CHANNEL), CHANNEL_VALUES)
     commercial_changes = parse_setting(COMMERCIAL, environ.get(COMMERCIAL), COMMERCIAL_VALUES)
     names = ("LISTED_CONFERENCES", "CONFERENCE_PREFERENCE", "CONFERENCE_HEAD_START")
@@ -535,9 +538,14 @@ def configure_params(sport: Sport, environ, log: JsonlLog) -> Params:
                                                     environ.get("CONFERENCE_HEAD_START"), TABLES[sport.conference_table])
     if prefs.deprecated is not None:
         log.write("deprecated", **prefs.deprecated)
+    if prefs.ignored:
+        log.write("preference_words_ignored", words=list(prefs.ignored),
+                  reason=f"SPORT={sport.key} has no NCAA Tournament or conference finals; these words are ignored")
     params = replace(sport.params, preference_order=prefs.order, team_weighting=prefs.team_weighting,
                      use_ranks=parse_use_ranks(environ.get("USE_RANKS"), sport.use_ranks_default))
     params = apply_changes(params, channel_changes, commercial_changes)
+    if tournament_upsets is not None:
+        params = replace(params, tournament_upsets=tournament_upsets)
     if ignored is not None:
         if any_set:
             log.write("conference_config", in_effect=False, conferences=[], preference=None, head_start=None, reason=ignored)

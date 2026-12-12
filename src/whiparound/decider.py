@@ -259,7 +259,9 @@ class Decider:
 
         # Upset cut-in (only when PREFERENCE_ORDER names `upsets`): the top pick is an upset at a better level than the
         # game on screen. It does not wait for the dwell. Lock-in and the hop block above keep precedence.
-        if self.p.upsets_active and top.upset and top.tier < cur.tier:
+        # The same for a seed upset in an NCAA Tournament game when TOURNAMENT_UPSETS=cut_in (its own level above the tournament's).
+        if top.upset and top.tier < cur.tier and (
+                self.p.upsets_active or (self.p.tournament_cut_in and top.game.ncaa_tournament)):
             return self._take(top, now, "upset")
 
         if self.since is not None and (now - self.since).total_seconds() < self.p.dwell_s:

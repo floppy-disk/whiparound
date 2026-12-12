@@ -23,6 +23,8 @@ class PeriodRules:
     break_status_id: str = "23"      # ESPN status type id of the scheduled stop (halftime; the NHL's intermission)
     break_midgame: bool = True       # True: the stop is once, at the middle (progress 0.5). False: after every period
     read_notes: bool = False         # parse competitions[0].notes[0].headline into Game.note (the basketball profiles)
+    march: bool = False              # also parse conference_final, ncaa_tournament and Side.seed (the college basketball profiles)
+    tournament_id: str = ""          # ESPN's tournamentId of the NCAA Tournament ("22"), read only when `march`
 
 
 @dataclass(frozen=True)
@@ -33,6 +35,7 @@ class Side:
     rank: int  # 99 = unranked
     conference_id: str = ""  # team.conferenceId; "" when absent (hockey has none)
     record: str | None = None  # the `summary` of the records[] entry with type "total"; None when absent
+    seed: int | None = None    # NCAA Tournament games only (and `rank` is then 99): curatedRank.current, 1-16
 
 
 @dataclass(frozen=True)
@@ -55,6 +58,8 @@ class Game:
     wp_carried: bool = False  # home_wp is the last one seen on an earlier poll, not this snapshot's
     rules: PeriodRules = PeriodRules()
     note: str | None = None  # the event's first notes[].headline ("NBA Cup - Group Play"); only for profiles that read it
+    conference_final: bool = False   # a conference tournament's final (college basketball profiles, `rules.march`)
+    ncaa_tournament: bool = False    # an NCAA Tournament game: `Side.rank` is 99 and `Side.seed` holds the seed
 
     @property
     def margin(self) -> int:
@@ -96,9 +101,21 @@ def _note(comp: dict) -> str | None:
     return None
 
 
-def _side(c: dict) -> Side:
+def _round(note: str | None) -> str | None:
+    """The text after the last " - " of a note ("OVC Championship - Final" -> "Final"); None without one."""
+    return note.rsplit(" - ", 1)[1].strip() if note and " - " in note else None
+
+
+def _side(c: dict, tournament: bool = False) -> Side:
     team = c.get("team") or {}
     rank = (c.get("curatedRank") or {}).get("current")
+    if tournament:     # in the NCAA Tournament curatedRank is the seed, not a poll rank
+        seed = _int(rank, 0)
+        return Side(
+            team_id=str(team.get("id") or ""), abbrev=str(team.get("abbreviation") or ""), score=_int(c.get("score")),
+            rank=UNRANKED, conference_id=str(team.get("conferenceId") or ""), record=_record(c),
+            seed=seed if 1 <= seed <= 16 else None,
+        )
     return Side(
         team_id=str(team.get("id") or ""),
         abbrev=str(team.get("abbreviation") or ""),
@@ -131,6 +148,19 @@ def parse_scoreboard(data: dict, rules: PeriodRules = PeriodRules()) -> list[Gam
             date = datetime.fromisoformat(date_str.replace("Z", "+00:00")).astimezone(timezone.utc)
         except ValueError:
             date = datetime.fromtimestamp(0, tz=timezone.utc)
+        note = _note(comp) if rules.read_notes else None
+        home_side, away_side = _side(home), _side(away)
+        conference_final = ncaa_tournament = False
+        if rules.march:
+            slug = str((ev.get("season") or {}).get("slug") or "")
+            tid = str(comp.get("tournamentId") or ev.get("tournamentId") or "")
+            ncaa_tournament = slug == "post-season" and bool(rules.tournament_id) and tid == rules.tournament_id
+            if ncaa_tournament:
+                home_side, away_side = _side(home, True), _side(away, True)
+            conference_final = (
+                (comp.get("type") or {}).get("abbreviation") == "TRNMNT" and slug == "regular-season"
+                and _round(note) == "Final" and bool(home_side.conference_id)
+                and home_side.conference_id == away_side.conference_id)
         games.append(Game(
             event_id=str(ev.get("id") or ""),
             name=str(ev.get("name") or ""),
@@ -139,8 +169,8 @@ def parse_scoreboard(data: dict, rules: PeriodRules = PeriodRules()) -> list[Gam
             status_type_id=str(stype.get("id") or ""),
             period=_int(status.get("period")),
             clock_s=float(status.get("clock") or 0.0),
-            home=_side(home),
-            away=_side(away),
+            home=home_side,
+            away=away_side,
             home_wp=float(home_wp) if home_wp is not None else None,
             seconds_left=_int(seconds_left, None) if seconds_left is not None else None,
             last_play_type=((last_play.get("type") or {}).get("text")) or None,
@@ -148,7 +178,9 @@ def parse_scoreboard(data: dict, rules: PeriodRules = PeriodRules()) -> list[Gam
             date=date,
             last_play_id=str(last_play.get("id")) if last_play.get("id") not in (None, "") else None,
             rules=rules,
-            note=_note(comp) if rules.read_notes else None,
+            note=note,
+            conference_final=conference_final,
+            ncaa_tournament=ncaa_tournament,
         ))
     return games
 

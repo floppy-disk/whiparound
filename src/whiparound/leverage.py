@@ -15,7 +15,8 @@ TIER_LISTED, TIER_RANKED, TIER_REST = 0, 1, 2
 
 # The words of a level, as the `tier_word` log field and the Discord text say them. The rest is "other".
 LEVEL_WORDS = {"listed_teams": "listed team", "ranked_teams": "ranked", "upsets": "upset",
-               "listed_conferences": "listed conference"}
+               "listed_conferences": "listed conference", "tournament_upset": "tournament upset",
+               "ncaa_tournament": "NCAA tournament", "conference_finals": "conference final"}
 # Levels that are always active when team weighting is on; `listed_conferences` joins them only through
 # `Params.conference_level` (conferences listed, a preference that makes it a level).
 ACTIVE_WORDS = ("listed_teams", "ranked_teams", "upsets")
@@ -52,6 +53,11 @@ class Params:
     # USE_RANKS=0 (the human, 2026-11-03): the AP poll / playoff spots count for nothing — no "ranked" tier, no both-ranked
     # bonus, no upset alert — while the listed teams still do. The standings are still read for the NHL scoring rate.
     use_ranks: bool = True
+    # March (the two college basketball profiles, `Sport.march`): `ncaa_tournament` and `conference_finals` are levels, and a
+    # seed upset exists. False everywhere else: nothing below is read and the level numbering is the old one.
+    march: bool = False
+    tournament_upsets: str = "cut_in"      # TOURNAMENT_UPSETS: cut_in (own level above ncaa_tournament, cuts in) | head_start (bonus only)
+    tournament_upset_seed_gap: int = 5     # the worse seed, strictly leading, is at least this many seeds worse
     # LISTED_CONFERENCES (college football only; `runner.configure_params` leaves it () for hockey and for `none`):
     # ESPN conference ids, as strings. () = the feature is off and nothing below is read.
     conferences: tuple[str, ...] = ()
@@ -126,11 +132,14 @@ class Params:
         With team weighting off the numbering is the default one, so "other" stays 2."""
         if not self.team_weighting:
             return BASE_LEVELS
-        active = ACTIVE_WORDS + (("listed_conferences",) if self.conference_level else ())
+        active = (ACTIVE_WORDS + (("listed_conferences",) if self.conference_level else ())
+                  + (("ncaa_tournament", "conference_finals") if self.march else ()))
         out: list[str] = []
         for w in self.preference_order:
             if w not in active:
                 continue
+            if w == "ncaa_tournament" and self.tournament_cut_in:
+                out.append("tournament_upset")      # directly above the NCAA Tournament level
             if w == "listed_conferences" and len(self.groups) > 1:
                 out.extend(f"{w}:{n}" for n in range(1, len(self.groups) + 1))   # one level per group, in the order written
             else:
@@ -140,6 +149,11 @@ class Params:
     @property
     def rest_tier(self) -> int:
         return len(self.levels)
+
+    @property
+    def tournament_cut_in(self) -> bool:
+        """A seed upset in an NCAA Tournament game has its own level and may cut in on the dwell (TOURNAMENT_UPSETS=cut_in)."""
+        return self.team_weighting and self.march and self.tournament_upsets == "cut_in"
 
     @property
     def upsets_active(self) -> bool:
@@ -281,18 +295,33 @@ def closeness(g: Game, p: Params) -> float:
 
 def both_ranked(g: Game, ranks: dict[str, int], p: Params) -> bool:
     """Both sides at least `both_ranked_rank` (the bonus's bar; the tier's bar is top_rank)."""
-    return _rank(g.home, ranks, p) <= p.both_ranked_rank and _rank(g.away, ranks, p) <= p.both_ranked_rank
+    return _grank(g, g.home, ranks, p) <= p.both_ranked_rank and _grank(g, g.away, ranks, p) <= p.both_ranked_rank
 
 
 def tier_ranked(g: Game, ranks: dict[str, int], p: Params) -> bool:
     """The RANKED tier: either side within top_rank (NCAAF: either team in the AP 25), or, when the sport says
     `ranked_needs_both`, both sides (NHL: both teams in a playoff spot)."""
-    home, away = _rank(g.home, ranks, p) <= p.top_rank, _rank(g.away, ranks, p) <= p.top_rank
+    home, away = _grank(g, g.home, ranks, p) <= p.top_rank, _grank(g, g.away, ranks, p) <= p.top_rank
     return (home and away) if p.ranked_needs_both else (home or away)
 
 
 def either_ranked(g: Game, ranks: dict[str, int], p: Params) -> bool:
-    return _rank(g.home, ranks, p) <= p.top_rank or _rank(g.away, ranks, p) <= p.top_rank
+    return _grank(g, g.home, ranks, p) <= p.top_rank or _grank(g, g.away, ranks, p) <= p.top_rank
+
+
+def _grank(g: Game, side, ranks: dict[str, int], p: Params) -> int:
+    """`_rank` for a side of game `g`: in an NCAA Tournament game ranks count for nothing (the scoreboard's number there is
+    the seed, and the AP poll is not used)."""
+    return 99 if g.ncaa_tournament else _rank(side, ranks, p)
+
+
+def _seed_upset(g: Game, p: Params) -> bool:
+    """Both seeds known, the worse seed at least `tournament_upset_seed_gap` worse and strictly ahead."""
+    hs, as_ = g.home.seed, g.away.seed
+    if hs is None or as_ is None or abs(hs - as_) < p.tournament_upset_seed_gap:
+        return False
+    worse, better = (g.home, g.away) if hs > as_ else (g.away, g.home)
+    return worse.score > better.score
 
 
 def _rank(side, ranks: dict[str, int], p: Params) -> int:
@@ -308,6 +337,8 @@ def upset(g: Game, ranks: dict[str, int], p: Params, listed: bool = False) -> bo
     least upset_rank_gap spots worse) is strictly trailing. `listed`: a listed team plays (see `decided`)."""
     if g.state != "in" or g.halftime or g.period < p.upset_period or decided(g, p, listed):
         return False
+    if g.ncaa_tournament:    # a seed upset; the poll plays no part in these games
+        return p.team_weighting and p.march and _seed_upset(g, p)
     home, away = _rank(g.home, ranks, p), _rank(g.away, ranks, p)
     fav, other = (g.home, g.away) if home < away else (g.away, g.home)
     fav_rank, other_rank = min(home, away), max(home, away)
@@ -319,7 +350,7 @@ def upset(g: Game, ranks: dict[str, int], p: Params, listed: bool = False) -> bo
 def conference_count(g: Game, p: Params) -> int:
     """How many of the game's two teams are in a listed conference (0, 1 or 2). Two different listed conferences count 2,
     as two teams of one do. 0 when nothing is listed, weighting is off, or ESPN gave no conference id."""
-    if not p.team_weighting or not p.conferences:
+    if not p.team_weighting or not p.conferences or g.ncaa_tournament:    # conferences count for nothing in the NCAA Tournament
         return 0
     return (g.home.conference_id in p.conferences) + (g.away.conference_id in p.conferences)
 
@@ -383,10 +414,16 @@ def _qualifies(word: str, g: Game, ch: Channel, listed: list[str], ranks: dict[s
         return upset(g, ranks, p, plays_listed(ch, listed, p))
     if word == "listed_conferences":
         return conference_count(g, p) >= 1
+    if word == "ncaa_tournament":
+        return g.ncaa_tournament
+    if word == "tournament_upset":
+        return g.ncaa_tournament and upset(g, ranks, p, plays_listed(ch, listed, p))
+    if word == "conference_finals":
+        return g.conference_final
     if word.startswith("listed_conferences:"):
         # A group's level: either team is in it. Levels are in the order written, so the first match is the best group.
         group = p.groups[int(word.partition(":")[2]) - 1]
-        return p.team_weighting and (g.home.conference_id in group or g.away.conference_id in group)
+        return p.team_weighting and not g.ncaa_tournament and (g.home.conference_id in group or g.away.conference_id in group)
     return False
 
 
@@ -408,7 +445,8 @@ def shield_eligible(g: Game, ch: Channel, listed: list[str], ranks: dict[str, in
         return False
     if not p.team_weighting:
         return True
-    return _qualifies("listed_teams", g, ch, listed, ranks, p) or _qualifies("ranked_teams", g, ch, listed, ranks, p)
+    return (_qualifies("listed_teams", g, ch, listed, ranks, p) or _qualifies("ranked_teams", g, ch, listed, ranks, p)
+            or g.ncaa_tournament or g.conference_final)
 
 
 def score(g: Game, ch: Channel, listed: list[str], ranks: dict[str, int], p: Params) -> Scored:
@@ -427,12 +465,13 @@ def score(g: Game, ch: Channel, listed: list[str], ranks: dict[str, int], p: Par
         upset=upset(g, ranks, p, is_listed),
         inputs={
             "home_wp": home_wp, "wp_source": wp_source, "wp_carried": g.wp_carried, "margin": g.margin, "period": g.period, "clock_s": g.clock_s,
-            "seconds_left": seconds_remaining(g), "home_rank": _rank(g.home, ranks, p), "away_rank": _rank(g.away, ranks, p),
+            "seconds_left": seconds_remaining(g), "home_rank": _grank(g, g.home, ranks, p), "away_rank": _grank(g, g.away, ranks, p),
             "home_score": g.home.score, "away_score": g.away.score, "state": g.state, "halftime": g.halftime,
             "listed_conference_teams": conference_count(g, p),
             "home_conf": g.home.conference_id, "away_conf": g.away.conference_id,
             "home_record": g.home.record, "away_record": g.away.record,
             **({"note": g.note} if g.note else {}),
+            **({"home_seed": g.home.seed, "away_seed": g.away.seed} if g.ncaa_tournament else {}),
         },
     )
 
@@ -451,7 +490,7 @@ def only_listed_filter(scored: list[Scored], listed: list[str], p: Params, keep:
 
     if not any(claim(s) and not s.game.halftime for s in scored):
         return scored
-    return [s for s in scored if claim(s) or s.event_id in keep]
+    return [s for s in scored if claim(s) or s.event_id in keep or s.game.ncaa_tournament]   # a tournament game is never dropped
 
 
 def rank_candidates(games: list[Game], docket: dict[str, Channel], listed: list[str], ranks: dict[str, int],

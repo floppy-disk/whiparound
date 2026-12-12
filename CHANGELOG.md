@@ -31,8 +31,20 @@ All notable changes to this project are documented here. The format follows
   `Params.conferences` stays the flat union and `Params.conference_groups` holds the groups. One group is the old behaviour. An
   empty group or a conference in two groups exits with status 2. The `conference_config` line gains `groups`.
 
+- March, `ncaam` and `ncaaw` only: `Game.conference_final`, `Game.ncaa_tournament` and `Side.seed`, parsed from `TRNMNT`
+  events, the round after the last " - " of the note, the same conference on both sides, and tournament id 22 (in those games the
+  scoreboard's rank number is the seed, and `Side.rank` is 99). New `PREFERENCE_ORDER` words `ncaa_tournament` and
+  `conference_finals`, default order `listed_teams, ncaa_tournament, conference_finals, ranked_teams, listed_conferences` for the two
+  profiles (a profile value now: `Sport.default_order`); on every other profile the two words are accepted and ignored, with a
+  `preference_words_ignored` line at start. A seed upset (worse seed 5 or more worse, strictly leading, from `upset_period`) sets the
+  `upset` flag; the alert names seeds. `TOURNAMENT_UPSETS=cut_in|head_start` (default `cut_in`; read only for these profiles, a bad
+  value exits with status 2). No live March game has been seen: all of it is from one season's samples.
+- Pick `inputs` carry `home_seed` and `away_seed` for NCAA Tournament games.
+
 ### Changed
 
+- The college basketball profiles' level numbering now contains the March levels (the default order changed); `ncaaf`, `nhl` and
+  `nba` numbering is unchanged.
 - `NBA.params` itself carries `use_ranks=False`, so a runner built from the profile matches the default container.
 
 ## 0.2.0 - 2026-12-07

@@ -251,27 +251,30 @@ def test_the_2026_02_28_sample_ranked_with_major_semicolon_midmajor():
     docket = {g.event_id: make_channel(g.event_id) for g in live}
     # a top-25 Saturday: with ranks on, every undecided game here is a ranked game (level 1) and the groups never matter
     with_ranks = rank_candidates(live, docket, [], {}, p)
-    assert {s.tier for s in with_ranks if not s.decided} == {1}
+    lv = p.levels     # stage 3 put the two March levels into the college default order, so the numbers are read off `levels`
+    assert {s.tier for s in with_ranks if not s.decided} == {lv.index("ranked_teams")}
     p = replace(p, use_ranks=False)                      # USE_RANKS=0: the conference levels decide
     ranked = rank_candidates(live, docket, [], {}, p)
     assert len(ranked) == len(live)
-    assert p.levels == ("listed_teams", "ranked_teams", "listed_conferences:1", "listed_conferences:2")
+    assert [w for w in lv if w not in ("tournament_upset", "ncaa_tournament", "conference_finals")] == [
+        "listed_teams", "ranked_teams", "listed_conferences:1", "listed_conferences:2"]
+    conf1, conf2 = lv.index("listed_conferences:1"), lv.index("listed_conferences:2")
     major, mid = set(BASKETBALL_MAJOR), set(BASKETBALL_MIDMAJOR)
     seen = set()
     for s in ranked:
         g = s.game
         confs = {g.home.conference_id, g.away.conference_id}
         if decided(g, p):
-            want = 4
+            want = p.rest_tier
         elif confs & major:
-            want = 2
+            want = conf1
         elif confs & mid:
-            want = 3
+            want = conf2
         else:
-            want = 4
+            want = p.rest_tier
         assert s.tier == want, (g.short_name, confs)
         seen.add(s.tier)
-    assert {2, 3, 4} <= seen
+    assert {conf1, conf2, p.rest_tier} <= seen
 
 
 # -- football with one group is today, record for record -------------------------------------------------------------------------

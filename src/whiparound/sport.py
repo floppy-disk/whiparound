@@ -10,6 +10,7 @@ from .breaks import END_PLAYS
 from .espn import PeriodRules
 from .changes import apply_changes
 from .leverage import Params
+from .preferences import DEFAULT_ORDER, MARCH_DEFAULT_ORDER
 
 # ESPN NHL play-type names, sampled live 2026-11-02: "Period End", "Period Start",
 # "Face Off", "Stoppage", "Goal", "Missed". "Stoppage" is any whistle, so it only arms the video detector.
@@ -43,11 +44,14 @@ class Sport:
     use_ranks_default: bool = True      # USE_RANKS when unset; False for the NBA (the closest game is the default)
     conference_table: str = "football"  # which table LISTED_CONFERENCES names resolve against (conferences.TABLES)
     read_notes: bool = False            # parse the event's note ("NBA Cup - Group Play") onto the Game (basketball)
+    march: bool = False                 # conference finals, the NCAA Tournament and seeds (college basketball)
+    tournament_id: str = ""             # ESPN's tournamentId of the NCAA Tournament; read only when `march`
+    default_order: tuple[str, ...] = DEFAULT_ORDER   # PREFERENCE_ORDER when unset, and the order words left out are added in
 
     @property
     def rules(self) -> PeriodRules:
         return PeriodRules(self.period_s, self.regulation_periods, self.break_status_id, self.break_midgame,
-                           self.read_notes)
+                           self.read_notes, self.march, self.tournament_id)
 
     @property
     def ranked_needs_both(self) -> bool:
@@ -106,6 +110,10 @@ _BASKETBALL_PARAMS = dict(
     hop_after_by_signal={"halftime": 0.0}, hop_break_types=BASKETBALL_HOP_BREAK_TYPES,
 )
 
+# March (stage 3), college only: the NCAA Tournament is ESPN tournamentId 22 (one season's samples; NIT games are 37).
+_COLLEGE = dict(march=True, tournament_id="22", default_order=MARCH_DEFAULT_ORDER)
+_COLLEGE_PARAMS = dict(march=True, preference_order=MARCH_DEFAULT_ORDER)
+
 NBA = Sport(
     key="nba", title="NBA CHANGER", channel_word="NBA",
     scoreboard_path="/apis/site/v2/sports/basketball/nba/scoreboard", scoreboard_params={},
@@ -125,9 +133,9 @@ NCAAM = Sport(
     scoreboard_params={"groups": "50", "limit": "400"},
     rankings_path="/apis/site/v2/sports/basketball/mens-college-basketball/rankings", standings_url=None,
     teamarr_league="mens-college-basketball", period_s=1200.0, regulation_periods=2, period_label="H",
-    log_name="ncaam-changer.jsonl", logo_file="assets/logo-ncaam.png", conference_table="mens_basketball", **_BASKETBALL,
-    params=apply_changes(Params(**{**_BASKETBALL_PARAMS, "shield_period": 2, "upset_period": 2, "fewer_keep_period": 2}),
-                         "normal", "normal"),
+    log_name="ncaam-changer.jsonl", logo_file="assets/logo-ncaam.png", conference_table="mens_basketball", **_COLLEGE, **_BASKETBALL,
+    params=apply_changes(Params(**{**_BASKETBALL_PARAMS, **_COLLEGE_PARAMS, "shield_period": 2, "upset_period": 2,
+                                   "fewer_keep_period": 2}), "normal", "normal"),
 )
 
 NCAAW = Sport(
@@ -136,8 +144,9 @@ NCAAW = Sport(
     scoreboard_params={"groups": "50", "limit": "400"},
     rankings_path="/apis/site/v2/sports/basketball/womens-college-basketball/rankings", standings_url=None,
     teamarr_league="womens-college-basketball", period_s=600.0, regulation_periods=4, period_label="Q",
-    log_name="ncaaw-changer.jsonl", logo_file="assets/logo-ncaaw.png", conference_table="womens_basketball", **_BASKETBALL,
-    params=apply_changes(Params(**{**_BASKETBALL_PARAMS, "shield_period": 4, "upset_period": 3}), "normal", "normal"),
+    log_name="ncaaw-changer.jsonl", logo_file="assets/logo-ncaaw.png", conference_table="womens_basketball", **_COLLEGE, **_BASKETBALL,
+    params=apply_changes(Params(**{**_BASKETBALL_PARAMS, **_COLLEGE_PARAMS, "shield_period": 4, "upset_period": 3}),
+                         "normal", "normal"),
 )
 
 # A profile's `params` already carry CHANNEL_CHANGES=normal and COMMERCIAL_CHANGES=normal (see changes.py), so a process
