@@ -1,0 +1,169 @@
+{
+ "conferences": [
+  {
+   "groupId": "50",
+   "name": "NCAA Division I",
+   "shortName": "Division I"
+  },
+  {
+   "groupId": "3",
+   "name": "Atlantic 10 Conference",
+   "shortName": "A10"
+  },
+  {
+   "groupId": "2",
+   "name": "Atlantic Coast Conference",
+   "shortName": "ACC"
+  },
+  {
+   "groupId": "1",
+   "name": "America East Conference",
+   "shortName": "Am. East"
+  },
+  {
+   "groupId": "62",
+   "name": "American Conference",
+   "shortName": "American"
+  },
+  {
+   "groupId": "46",
+   "name": "Atlantic Sun Conference",
+   "shortName": "Atlantic Sun"
+  },
+  {
+   "groupId": "8",
+   "name": "Big 12 Conference",
+   "shortName": "Big 12"
+  },
+  {
+   "groupId": "4",
+   "name": "Big East Conference",
+   "shortName": "Big East"
+  },
+  {
+   "groupId": "5",
+   "name": "Big Sky Conference",
+   "shortName": "Big Sky"
+  },
+  {
+   "groupId": "6",
+   "name": "Big South Conference",
+   "shortName": "Big South"
+  },
+  {
+   "groupId": "7",
+   "name": "Big Ten Conference",
+   "shortName": "Big Ten"
+  },
+  {
+   "groupId": "9",
+   "name": "Big West Conference",
+   "shortName": "Big West"
+  },
+  {
+   "groupId": "10",
+   "name": "Coastal Athletic Association",
+   "shortName": "CAA"
+  },
+  {
+   "groupId": "11",
+   "name": "Conference USA",
+   "shortName": "CUSA"
+  },
+  {
+   "groupId": "45",
+   "name": "Horizon League",
+   "shortName": "Horizon"
+  },
+  {
+   "groupId": "12",
+   "name": "Ivy League",
+   "shortName": "Ivy"
+  },
+  {
+   "groupId": "14",
+   "name": "Mid-American Conference",
+   "shortName": "MAC"
+  },
+  {
+   "groupId": "16",
+   "name": "Mid-Eastern Athletic Conference",
+   "shortName": "MEAC"
+  },
+  {
+   "groupId": "13",
+   "name": "Metro Conference",
+   "shortName": "Metro"
+  },
+  {
+   "groupId": "44",
+   "name": "Mountain West Conference",
+   "shortName": "Mountain West"
+  },
+  {
+   "groupId": "18",
+   "name": "Missouri Valley Conference",
+   "shortName": "MVC"
+  },
+  {
+   "groupId": "19",
+   "name": "Northeast Conference",
+   "shortName": "NEC"
+  },
+  {
+   "groupId": "20",
+   "name": "Ohio Valley Conference",
+   "shortName": "OVC"
+  },
+  {
+   "groupId": "21",
+   "name": "Pac-12 Conference",
+   "shortName": "Pac-12"
+  },
+  {
+   "groupId": "22",
+   "name": "Patriot League",
+   "shortName": "Patriot"
+  },
+  {
+   "groupId": "23",
+   "name": "Southeastern Conference",
+   "shortName": "SEC"
+  },
+  {
+   "groupId": "24",
+   "name": "Southern Conference",
+   "shortName": "SoCon"
+  },
+  {
+   "groupId": "25",
+   "name": "Southland Conference",
+   "shortName": "Southland"
+  },
+  {
+   "groupId": "47",
+   "name": "Summit League",
+   "shortName": "Summit"
+  },
+  {
+   "groupId": "27",
+   "name": "Sun Belt Conference",
+   "shortName": "Sun Belt"
+  },
+  {
+   "groupId": "26",
+   "name": "Southwestern Athletic Conference",
+   "shortName": "SWAC"
+  },
+  {
+   "groupId": "30",
+   "name": "United Athletic Conference",
+   "shortName": "UAC"
+  },
+  {
+   "groupId": "29",
+   "name": "West Coast Conference",
+   "shortName": "WCC"
+  }
+ ]
+}

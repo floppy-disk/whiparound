@@ -41,6 +41,7 @@ class Sport:
     has_conferences: bool = True       # the scoreboard carries team.conferenceId (False: NHL, NBA)
     score_is_break_signal: bool = True  # False (basketball): a score change does not arm the break detector
     use_ranks_default: bool = True      # USE_RANKS when unset; False for the NBA (the closest game is the default)
+    conference_table: str = "football"  # which table LISTED_CONFERENCES names resolve against (conferences.TABLES)
     read_notes: bool = False            # parse the event's note ("NBA Cup - Group Play") onto the Game (basketball)
 
     @property
@@ -124,7 +125,7 @@ NCAAM = Sport(
     scoreboard_params={"groups": "50", "limit": "400"},
     rankings_path="/apis/site/v2/sports/basketball/mens-college-basketball/rankings", standings_url=None,
     teamarr_league="mens-college-basketball", period_s=1200.0, regulation_periods=2, period_label="H",
-    log_name="ncaam-changer.jsonl", logo_file="assets/logo-ncaam.png", **_BASKETBALL,
+    log_name="ncaam-changer.jsonl", logo_file="assets/logo-ncaam.png", conference_table="mens_basketball", **_BASKETBALL,
     params=apply_changes(Params(**{**_BASKETBALL_PARAMS, "shield_period": 2, "upset_period": 2, "fewer_keep_period": 2}),
                          "normal", "normal"),
 )
@@ -135,7 +136,7 @@ NCAAW = Sport(
     scoreboard_params={"groups": "50", "limit": "400"},
     rankings_path="/apis/site/v2/sports/basketball/womens-college-basketball/rankings", standings_url=None,
     teamarr_league="womens-college-basketball", period_s=600.0, regulation_periods=4, period_label="Q",
-    log_name="ncaaw-changer.jsonl", logo_file="assets/logo-ncaaw.png", **_BASKETBALL,
+    log_name="ncaaw-changer.jsonl", logo_file="assets/logo-ncaaw.png", conference_table="womens_basketball", **_BASKETBALL,
     params=apply_changes(Params(**{**_BASKETBALL_PARAMS, "shield_period": 4, "upset_period": 3}), "normal", "normal"),
 )
 

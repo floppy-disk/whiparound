@@ -82,7 +82,7 @@ Checklist before the first start:
          DISPATCHARR_URL: http://dispatcharr:9191
          TEAMARR_URL: http://teamarr:9195
          # PREFERENCE_ORDER: listed_teams,upsets,ranked_teams   # optional; README, "How it decides". "none" = no preferences
-         # LISTED_CONFERENCES: major                              # optional, college football only; README, "Listed conferences"
+         # LISTED_CONFERENCES: major                              # optional, football and college basketball; README, "Listed conferences"
          # CONFERENCE_PREFERENCE: prefer_conference               # or prefer_close_game, only_listed
          # CHANNEL_CHANGES: normal      # leaving for a better game: fewer (stays 900 s, keeps a lopsided listed game early), normal (600 s), more (300 s)
          # COMMERCIAL_CHANGES: normal   # hopping away in an ad break: never, normal (only after 180 s on the game), more (at once). Halftime hop not affected
@@ -130,6 +130,7 @@ Checklist before the first start:
      #     DISPATCHARR_URL: http://dispatcharr:9191
      #     TEAMARR_URL: http://teamarr:9195
      #     # USE_RANKS: "1"           # nba only: off by default (the closest game); "1" = both teams at playoff seed 6 or better first
+     #     # LISTED_CONFERENCES: major;midmajor   # ncaam and ncaaw: ';' separates groups, each its own level in the order written
      #   volumes:
      #     - ./data/ncaam:/data
      #     - ./config/listed-teams-ncaam.txt:/config/listed-teams.txt:ro
@@ -202,7 +203,7 @@ Two settings worth knowing:
 | `DRY_RUN` | `1` | `1`: decide and log only, never call Dispatcharr. `0`: switch for real |
 | `SPORT` | `ncaaf` | `ncaaf`, `nhl`, `nba`, `ncaam` or `ncaaw`: the sport profile (`sport.py`). Anything else exits with status 2 |
 | `PREFERENCE_ORDER` | `listed_teams,ranked_teams,listed_conferences` | Which games come first: a comma list of `listed_teams`, `ranked_teams`, `listed_conferences`, `upsets` (case and spaces ignored). A word left out goes after the given ones in the default order; `upsets` counts only when written. An unknown or repeated word exits with status 2, naming the allowed words. `none` on its own: no preferences at all (every game is "everyone else", no both-ranked bonus, no upset alert); `none` with any other word exits with status 2. `listed_conferences` takes a level only while `LISTED_CONFERENCES` is set (see below). See **How it decides** |
-| `LISTED_CONFERENCES` | empty (off) | College football only (the college basketball profiles accept it too, but resolve names against the football table: **do not use it with `ncaam` or `ncaaw` yet**; basketball's own table comes later). A comma list of conferences whose games you prefer: short names (`ACC`, `Big 12`, `Big Ten`, `SEC`, `Pac-12`, `CUSA`, `MAC`, `Mountain West`, `FBS Independents`, `Sun Belt`, `American`), full names (`Southeastern Conference`), numeric ESPN conference ids (`8`), and `major` (ACC, Big 12, Big Ten and SEC). Case and spaces around commas are ignored; `major,Mountain West` is allowed. An unknown name exits with status 2 and lists what is accepted. The ids were measured on ESPN's scoreboard on 2026-11-22; ESPN does not document them. A flat set: the order of the conferences means nothing. Ignored, with one `conference_config` log line, under `SPORT=nhl` (ESPN's hockey scoreboard has no conference id) and under `PREFERENCE_ORDER=none`; then none of the three conference settings is checked, so a typo in one does not stop start-up |
+| `LISTED_CONFERENCES` | empty (off) | College football and college basketball (`ncaaf`, `ncaam`, `ncaaw`); each profile resolves names against its own table only (ACC is id 1 in football and 2 in basketball). A list of conferences whose games you prefer, in comma lists. Football: short names (`ACC`, `Big 12`, `Big Ten`, `SEC`, `Pac-12`, `CUSA`, `MAC`, `Mountain West`, `FBS Independents`, `Sun Belt`, `American`), full names (`Southeastern Conference`), numeric ESPN conference ids (`8`), and `major` (ACC, Big 12, Big Ten and SEC). Basketball: the Division I conference short names (`A10`, `ACC`, `Am. East`, `American`, `Atlantic Sun`, `Big 12`, `Big East`, `Big Sky`, `Big South`, `Big Ten`, `Big West`, `CAA`, `CUSA`, `Horizon`, `Ivy`, `MAC`, `MEAC`, `Metro`, `Mountain West`, `MVC`, `NEC`, `OVC`, `Pac-12`, `Patriot`, `SEC`, `SoCon`, `Southland`, `Summit`, `Sun Belt`, `SWAC`, `UAC`, `WCC`), their full names and numeric ids; `major` is ACC, Big 12, Big Ten, SEC and Big East, and `midmajor` (basketball only) is A10, American, Mountain West, WCC, MVC, Pac-12, CAA and Sun Belt. `midmajor` on `ncaaf` is an unknown word and exits with status 2. The Summit League is id 49 for `ncaam` and 47 for `ncaaw`; every other id is the same in both. Case and spaces around commas are ignored; `major,Mountain West` is allowed. **`;` separates groups**: `major;midmajor`, or `SEC, Big Ten; ACC; midmajor`. Each group is its own level, in the order written (see **Listed conferences**); one group (no `;`) is what the setting always did. An empty group (`SEC;`) or a conference in two groups exits with status 2. An unknown name exits with status 2 and lists what is accepted. The football ids were measured on ESPN's scoreboard on 2026-11-22 and the basketball ones on 2026-12-12; ESPN does not document them. Ignored, with one `conference_config` log line, under `SPORT=nhl` (ESPN's hockey scoreboard has no conference id) and under `PREFERENCE_ORDER=none`; then none of the three conference settings is checked, so a typo in one does not stop start-up |
 | `CONFERENCE_PREFERENCE` | `prefer_conference` | Read only when conferences are listed: `prefer_conference`, `prefer_close_game` or `only_listed`, see **How it decides**. Anything else exits with status 2 and names the three. Set without `LISTED_CONFERENCES`: ignored, with one `conference_config` log line |
 | `CONFERENCE_HEAD_START` | `0.30` | Read only when conferences are listed; used by `prefer_close_game` only. A number, 0 or more; a negative or non-numeric value exits with status 2. Set without `LISTED_CONFERENCES`: ignored, with one `conference_config` log line |
 | `CHANNEL_CHANGES` | `normal` | How readily the changer leaves a game for a better one: `fewer`, `normal` or `more` (case and spaces ignored; empty is `normal`). It sets the dwell to 900, 600 or 300 s, and under `fewer` a listed team's game is not called decided on win probability alone before the second half (football), the third period (hockey), the third period (NBA, NCAAW) or the second half (NCAAM), and not while its status says halftime or an intermission (in hockey the keep applies again in the second period). Anything else exits with status 2, naming the three. Both sports; in effect under every `PREFERENCE_ORDER`, `none` included. 900 and 300 are guesses, not tested with a viewer watching. See **How it decides** |
@@ -350,7 +351,7 @@ about 2.0 goals per team per 60 minutes. It is the same rule as football's and i
 Under `never`, and under `normal` inside the wait, the changer cannot leave on the end-of-half play (the ad-break hop would have),
 so leaving at halftime waits for ESPN's status to say the scheduled stop, which can be later than the end-of-half play.
 
-**Listed conferences** (college football only; `LISTED_CONFERENCES`). A game's *count* is how many of its two teams are in a
+**Listed conferences** (college football and college basketball; `LISTED_CONFERENCES`). A game's *count* is how many of its two teams are in a
 listed conference: 0, 1 or 2. Two teams of two different listed conferences count 2, as two teams of one do. ESPN's
 conference id comes with each team on the scoreboard (`docs/espn-fields.md`). The three `CONFERENCE_PREFERENCE` values are
 three answers to one complaint: game A, two teams of an unlisted conference, tied with 5:00 left in the 4th (leverage about
@@ -480,7 +481,13 @@ What basketball does differently:
 **Unproven:** halftime's status id in basketball (`23` is assumed, as football; it was not seen live); every number in the table
 above; the NBA's play types (one game was sampled); the AP poll and conference ids on the college feeds come from one
 season's samples.
-`LISTED_CONFERENCES` on `ncaam` and `ncaaw` resolves against the football table until the basketball tables are added.
+
+**Conference groups.** With `;` in `LISTED_CONFERENCES` each group is its own level, in the order written, at the place
+`listed_conferences` holds in `PREFERENCE_ORDER`; `tier_word` is then "listed conference 1", "listed conference 2" and so on (with
+one group it stays "listed conference"). A game's conference level is the best group either of its teams is in. `Params.conferences`
+stays the flat union of all groups, so the count, the both-teams bonus (two teams in two different groups still count 2),
+`prefer_close_game` and `only_listed` work as before across all of them; groups matter only where conferences are a level
+(`prefer_conference`, `only_listed`). No conference level is shielded. The `conference_config` log line gains `groups`.
 
 **NHL win probability (Poisson).** ESPN publishes none for hockey (`home_wp` is always absent), so with `wp_model="poisson"` and no
 ESPN figure `closeness` comes from `hockey_leader_wp(margin, seconds_left, lam_per_60)` in `leverage.py`. Each side expects

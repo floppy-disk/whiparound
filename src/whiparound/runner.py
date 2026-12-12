@@ -23,7 +23,7 @@ from .http import ClientError, make_http_client
 from .leverage import Params, PlayState, Scored, params_dict, rank_candidates
 from .log import JsonlLog
 from .changes import CHANNEL, CHANNEL_VALUES, COMMERCIAL, COMMERCIAL_VALUES, apply_changes, parse_setting
-from .conferences import resolve_conferences
+from .conferences import TABLES, resolve_conferences
 from .preferences import resolve_preferences
 from .sport import NCAAF, Sport, get_sport, scoreboard_dates
 from .standings import StandingsClient, split_url
@@ -532,7 +532,7 @@ def configure_params(sport: Sport, environ, log: JsonlLog) -> Params:
     elif not prefs.team_weighting:
         ignored = "PREFERENCE_ORDER=none (or the deprecated TEAM_WEIGHTING=0) means no preferences at all; the conference settings are ignored"
     conf = None if ignored else resolve_conferences(environ.get("LISTED_CONFERENCES"), environ.get("CONFERENCE_PREFERENCE"),
-                                                    environ.get("CONFERENCE_HEAD_START"))
+                                                    environ.get("CONFERENCE_HEAD_START"), TABLES[sport.conference_table])
     if prefs.deprecated is not None:
         log.write("deprecated", **prefs.deprecated)
     params = replace(sport.params, preference_order=prefs.order, team_weighting=prefs.team_weighting,
@@ -542,12 +542,13 @@ def configure_params(sport: Sport, environ, log: JsonlLog) -> Params:
         if any_set:
             log.write("conference_config", in_effect=False, conferences=[], preference=None, head_start=None, reason=ignored)
     elif conf.ids:
-        params = replace(params, conferences=conf.ids, conference_preference=conf.preference,
+        params = replace(params, conferences=conf.ids, conference_groups=conf.groups, conference_preference=conf.preference,
                          conference_head_start=conf.head_start)
         reason = f"{len(conf.ids)} conference(s) listed, CONFERENCE_PREFERENCE={conf.preference}"
         if conf.preference == "prefer_close_game":
             reason += f", CONFERENCE_HEAD_START={conf.head_start}"
-        log.write("conference_config", in_effect=True, conferences=list(conf.ids), preference=conf.preference,
+        log.write("conference_config", in_effect=True, conferences=list(conf.ids), groups=[list(g) for g in conf.groups],
+                  preference=conf.preference,
                   head_start=conf.head_start if conf.preference == "prefer_close_game" else None, reason=reason)
     elif conf.stray:
         log.write("conference_config", in_effect=False, conferences=[], preference=None, head_start=None,

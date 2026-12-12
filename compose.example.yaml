@@ -16,7 +16,7 @@ services:
       DISPATCHARR_URL: http://dispatcharr:9191
       TEAMARR_URL: http://teamarr:9195
       # PREFERENCE_ORDER: listed_teams,upsets,ranked_teams   # optional; README, "How it decides". "none" = no preferences
-      # LISTED_CONFERENCES: major                              # optional, college football only; README, "Listed conferences"
+      # LISTED_CONFERENCES: major                              # optional, football and college basketball; README, "Listed conferences"
       # CONFERENCE_PREFERENCE: prefer_conference               # or prefer_close_game, only_listed
       # CHANNEL_CHANGES: normal      # leaving for a better game: fewer (stays 900 s, keeps a lopsided listed game early), normal (600 s), more (300 s)
       # COMMERCIAL_CHANGES: normal   # hopping away in an ad break: never, normal (only after 180 s on the game), more (at once). Halftime hop not affected
@@ -64,6 +64,7 @@ services:
   #     DISPATCHARR_URL: http://dispatcharr:9191
   #     TEAMARR_URL: http://teamarr:9195
   #     # USE_RANKS: "1"           # nba only: off by default (the closest game); "1" = both teams at playoff seed 6 or better first
+  #     # LISTED_CONFERENCES: major;midmajor   # ncaam and ncaaw: ';' separates groups, each its own level in the order written
   #   volumes:
   #     - ./data/ncaam:/data
   #     - ./config/listed-teams-ncaam.txt:/config/listed-teams.txt:ro

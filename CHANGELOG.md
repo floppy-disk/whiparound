@@ -22,7 +22,18 @@ All notable changes to this project are documented here. The format follows
 - `Game.note`: the event's first `notes[].headline`, parsed for the basketball profiles only; appended in brackets to the Discord
   switch post and written as `note` in the pick's `inputs` when present. A label, no rule.
 - The `start` log line's `params` carry the two new fields, `shield_late_s` and `fewer_keep_period`, for every sport.
-- Not yet: conference tables for basketball. `LISTED_CONFERENCES` on `ncaam` and `ncaaw` resolves against the football ids.
+- `LISTED_CONFERENCES` for `ncaam` and `ncaaw`: names resolve against each profile's own Division I table (ACC is id 2 in
+  basketball, 1 in football); the two tables differ only in the Summit League (49 men's, 47 women's). `major` per table
+  (basketball: ACC, Big 12, Big Ten, SEC, Big East) and a new `midmajor`, basketball only (A10, American, Mountain West, WCC,
+  MVC, Pac-12, CAA, Sun Belt); `midmajor` on football is an unknown word and exits with status 2.
+- `;` in `LISTED_CONFERENCES` separates groups, each its own level in the order written (`major;midmajor`); a game's level is
+  the best group either team is in; `tier_word` reads "listed conference 1", "listed conference 2" with more than one group.
+  `Params.conferences` stays the flat union and `Params.conference_groups` holds the groups. One group is the old behaviour. An
+  empty group or a conference in two groups exits with status 2. The `conference_config` line gains `groups`.
+
+### Changed
+
+- `NBA.params` itself carries `use_ranks=False`, so a runner built from the profile matches the default container.
 
 ## 0.2.0 - 2026-12-07
 

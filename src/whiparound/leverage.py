@@ -55,6 +55,10 @@ class Params:
     # LISTED_CONFERENCES (college football only; `runner.configure_params` leaves it () for hockey and for `none`):
     # ESPN conference ids, as strings. () = the feature is off and nothing below is read.
     conferences: tuple[str, ...] = ()
+    # LISTED_CONFERENCES with `;`: one tuple per group, in the order written. `conferences` stays the flat union (the count, the
+    # both-teams bonus, `prefer_close_game` and `only_listed` read it); the groups matter only where conferences are a level.
+    # () with `conferences` set means one group, which is what the setting was before groups.
+    conference_groups: tuple[tuple[str, ...], ...] = ()
     conference_preference: str = PREFER_CONFERENCE      # prefer_conference | prefer_close_game | only_listed
     conference_head_start: float = DEFAULT_HEAD_START   # prefer_close_game only: leverage added at count 2, half at count 1
     both_conference_bonus: float = 0.15                 # prefer_conference / only_listed: added when both teams are listed
@@ -112,13 +116,26 @@ class Params:
         return self.team_weighting and bool(self.conferences) and self.conference_preference in (PREFER_CONFERENCE, ONLY_LISTED)
 
     @property
+    def groups(self) -> tuple[tuple[str, ...], ...]:
+        """The conference groups in effect: `conference_groups`, or the flat `conferences` as one group."""
+        return self.conference_groups or ((self.conferences,) if self.conferences else ())
+
+    @property
     def levels(self) -> tuple[str, ...]:
         """The active words in order; a game's `tier` is its position here, and `rest_tier` (= len) is "everyone else".
         With team weighting off the numbering is the default one, so "other" stays 2."""
         if not self.team_weighting:
             return BASE_LEVELS
         active = ACTIVE_WORDS + (("listed_conferences",) if self.conference_level else ())
-        return tuple(w for w in self.preference_order if w in active)
+        out: list[str] = []
+        for w in self.preference_order:
+            if w not in active:
+                continue
+            if w == "listed_conferences" and len(self.groups) > 1:
+                out.extend(f"{w}:{n}" for n in range(1, len(self.groups) + 1))   # one level per group, in the order written
+            else:
+                out.append(w)
+        return tuple(out)
 
     @property
     def rest_tier(self) -> int:
@@ -131,7 +148,10 @@ class Params:
 
     def tier_word(self, t: int) -> str:
         levels = self.levels
-        return LEVEL_WORDS[levels[t]] if 0 <= t < len(levels) else "other"
+        if not 0 <= t < len(levels):
+            return "other"
+        word, _, group = levels[t].partition(":")
+        return f"{LEVEL_WORDS[word]} {group}" if group else LEVEL_WORDS[word]
 
 
 @dataclass(frozen=True)
@@ -363,6 +383,10 @@ def _qualifies(word: str, g: Game, ch: Channel, listed: list[str], ranks: dict[s
         return upset(g, ranks, p, plays_listed(ch, listed, p))
     if word == "listed_conferences":
         return conference_count(g, p) >= 1
+    if word.startswith("listed_conferences:"):
+        # A group's level: either team is in it. Levels are in the order written, so the first match is the best group.
+        group = p.groups[int(word.partition(":")[2]) - 1]
+        return p.team_weighting and (g.home.conference_id in group or g.away.conference_id in group)
     return False
 
 
