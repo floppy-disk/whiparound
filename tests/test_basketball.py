@@ -101,6 +101,10 @@ def test_use_ranks_default_is_off_for_the_nba_only():
     assert [s.use_ranks_default for s in (NCAAF, NHL, NBA, NCAAM, NCAAW)] == [True, True, False, True, True]
 
 
+def test_the_nba_profile_params_themselves_have_ranks_off():
+    assert NBA.params.use_ranks is False and NCAAM.params.use_ranks and NCAAW.params.use_ranks
+
+
 def test_football_and_hockey_keep_their_defaults():
     for sport in (NCAAF, NHL):
         p = sport.params
@@ -227,7 +231,7 @@ def test_upset_edges(sport, period, gap, top):
 
 def test_nba_ranked_tier_needs_both_teams_in_the_top_six_when_ranks_are_on():
     on = replace(NBA.params, use_ranks=True)
-    off = replace(NBA.params, use_ranks=False)
+    off = NBA.params
     ch = make_channel("1")
     g = bb(NBA, period=2, clock_s=300.0, home_score=50, away_score=50, home_id="h", away_id="a", home_wp=0.5)
     both, one = {"h": 6, "a": 1}, {"h": 6, "a": 7}

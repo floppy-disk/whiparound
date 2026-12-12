@@ -114,7 +114,8 @@ NBA = Sport(
     has_conferences=False, use_ranks_default=False, **_BASKETBALL,
     params=apply_changes(Params(**{**_BASKETBALL_PARAMS, "lock_in_margin": 5, "shield_period": 4, "shield_margin": 5,
                                    "upset_period": 3, "upset_rank_gap": 6, "top_rank": 6, "both_ranked_rank": 3,
-                                   "ranked_needs_both": True}), "normal", "normal"),
+                                   "ranked_needs_both": True, "use_ranks": False}),
+                         "normal", "normal"),
 )
 
 NCAAM = Sport(
