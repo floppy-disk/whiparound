@@ -1,0 +1,185 @@
+{
+ "rankings": [
+  {
+   "type": "ap",
+   "name": "AP Top 25",
+   "ranks": [
+    {
+     "current": 1,
+     "team": {
+      "id": "248",
+      "abbreviation": "HOU"
+     }
+    },
+    {
+     "current": 2,
+     "team": {
+      "id": "356",
+      "abbreviation": "ILL"
+     }
+    },
+    {
+     "current": 3,
+     "team": {
+      "id": "251",
+      "abbreviation": "TEX"
+     }
+    },
+    {
+     "current": 4,
+     "team": {
+      "id": "127",
+      "abbreviation": "MSU"
+     }
+    },
+    {
+     "current": 5,
+     "team": {
+      "id": "2305",
+      "abbreviation": "KU"
+     }
+    },
+    {
+     "current": 6,
+     "team": {
+      "id": "150",
+      "abbreviation": "DUKE"
+     }
+    },
+    {
+     "current": 7,
+     "team": {
+      "id": "2599",
+      "abbreviation": "SJU"
+     }
+    },
+    {
+     "current": 8,
+     "team": {
+      "id": "2641",
+      "abbreviation": "TTU"
+     }
+    },
+    {
+     "current": 9,
+     "team": {
+      "id": "57",
+      "abbreviation": "FLA"
+     }
+    },
+    {
+     "current": 10,
+     "team": {
+      "id": "238",
+      "abbreviation": "VAN"
+     }
+    },
+    {
+     "current": 11,
+     "team": {
+      "id": "258",
+      "abbreviation": "UVA"
+     }
+    },
+    {
+     "current": 12,
+     "team": {
+      "id": "26",
+      "abbreviation": "UCLA"
+     }
+    },
+    {
+     "current": 13,
+     "team": {
+      "id": "12",
+      "abbreviation": "ARIZ"
+     }
+    },
+    {
+     "current": 14,
+     "team": {
+      "id": "99",
+      "abbreviation": "LSU"
+     }
+    },
+    {
+     "current": 15,
+     "team": {
+      "id": "84",
+      "abbreviation": "IU"
+     }
+    },
+    {
+     "current": 16,
+     "team": {
+      "id": "2390",
+      "abbreviation": "MIA"
+     }
+    },
+    {
+     "current": 17,
+     "team": {
+      "id": "2633",
+      "abbreviation": "TENN"
+     }
+    },
+    {
+     "current": 18,
+     "team": {
+      "id": "97",
+      "abbreviation": "LOU"
+     }
+    },
+    {
+     "current": 19,
+     "team": {
+      "id": "252",
+      "abbreviation": "BYU"
+     }
+    },
+    {
+     "current": 20,
+     "team": {
+      "id": "41",
+      "abbreviation": "CONN"
+     }
+    },
+    {
+     "current": 21,
+     "team": {
+      "id": "145",
+      "abbreviation": "MISS"
+     }
+    },
+    {
+     "current": 22,
+     "team": {
+      "id": "30",
+      "abbreviation": "USC"
+     }
+    },
+    {
+     "current": 23,
+     "team": {
+      "id": "221",
+      "abbreviation": "PITT"
+     }
+    },
+    {
+     "current": 24,
+     "team": {
+      "id": "158",
+      "abbreviation": "NEB"
+     }
+    },
+    {
+     "current": 25,
+     "team": {
+      "id": "328",
+      "abbreviation": "USU"
+     }
+    }
+   ]
+  }
+ ]
+}

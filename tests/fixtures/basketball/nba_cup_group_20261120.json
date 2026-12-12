@@ -1,0 +1,335 @@
+{
+ "_source": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261120",
+ "_fetched": "2026-12-12",
+ "_trimmed": "fields the parser reads only",
+ "events": [
+  {
+   "id": "401909305",
+   "name": "Charlotte Hornets at Atlanta Hawks",
+   "shortName": "CHA @ ATL",
+   "date": "2026-11-21T00:00Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [
+      {
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "111",
+       "records": [
+        {
+         "type": "total",
+         "summary": "10-6"
+        },
+        {
+         "type": "home",
+         "summary": "4-3"
+        },
+        {
+         "type": "road",
+         "summary": "6-3"
+        }
+       ],
+       "team": {
+        "id": "1",
+        "abbreviation": "ATL",
+        "displayName": "Atlanta Hawks"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "97",
+       "records": [
+        {
+         "type": "total",
+         "summary": "4-11"
+        },
+        {
+         "type": "home",
+         "summary": "3-4"
+        },
+        {
+         "type": "road",
+         "summary": "1-7"
+        }
+       ],
+       "team": {
+        "id": "30",
+        "abbreviation": "CHA",
+        "displayName": "Charlotte Hornets"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401909306",
+   "name": "Orlando Magic at Brooklyn Nets",
+   "shortName": "ORL @ BKN",
+   "date": "2026-11-21T00:30Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [
+      {
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "111",
+       "records": [
+        {
+         "type": "total",
+         "summary": "3-12"
+        },
+        {
+         "type": "home",
+         "summary": "1-6"
+        },
+        {
+         "type": "road",
+         "summary": "2-6"
+        }
+       ],
+       "team": {
+        "id": "17",
+        "abbreviation": "BKN",
+        "displayName": "Brooklyn Nets"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "113",
+       "records": [
+        {
+         "type": "total",
+         "summary": "7-8"
+        },
+        {
+         "type": "home",
+         "summary": "1-5"
+        },
+        {
+         "type": "road",
+         "summary": "6-3"
+        }
+       ],
+       "team": {
+        "id": "19",
+        "abbreviation": "ORL",
+        "displayName": "Orlando Magic"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401909307",
+   "name": "Indiana Pacers at Cleveland Cavaliers",
+   "shortName": "IND @ CLE",
+   "date": "2026-11-21T00:30Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [
+      {
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "128",
+       "records": [
+        {
+         "type": "total",
+         "summary": "9-8"
+        },
+        {
+         "type": "home",
+         "summary": "7-3"
+        },
+        {
+         "type": "road",
+         "summary": "2-5"
+        }
+       ],
+       "team": {
+        "id": "5",
+        "abbreviation": "CLE",
+        "displayName": "Cleveland Cavaliers"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "119",
+       "records": [
+        {
+         "type": "total",
+         "summary": "5-11"
+        },
+        {
+         "type": "home",
+         "summary": "2-6"
+        },
+        {
+         "type": "road",
+         "summary": "3-5"
+        }
+       ],
+       "team": {
+        "id": "11",
+        "abbreviation": "IND",
+        "displayName": "Indiana Pacers"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401909308",
+   "name": "Toronto Raptors at Detroit Pistons",
+   "shortName": "TOR @ DET",
+   "date": "2026-11-21T00:30Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [
+      {
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "102",
+       "records": [
+        {
+         "type": "total",
+         "summary": "10-5"
+        },
+        {
+         "type": "home",
+         "summary": "3-3"
+        },
+        {
+         "type": "road",
+         "summary": "7-2"
+        }
+       ],
+       "team": {
+        "id": "8",
+        "abbreviation": "DET",
+        "displayName": "Detroit Pistons"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "105",
+       "records": [
+        {
+         "type": "total",
+         "summary": "6-10"
+        },
+        {
+         "type": "home",
+         "summary": "2-6"
+        },
+        {
+         "type": "road",
+         "summary": "4-4"
+        }
+       ],
+       "team": {
+        "id": "28",
+        "abbreviation": "TOR",
+        "displayName": "Toronto Raptors"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

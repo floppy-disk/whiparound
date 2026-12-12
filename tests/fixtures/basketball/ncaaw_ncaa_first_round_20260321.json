@@ -1,0 +1,799 @@
+{
+ "_source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/scoreboard?groups=50&limit=400&dates=20260321",
+ "_fetched": "2026-12-12",
+ "_trimmed": "fields the parser reads only",
+ "events": [
+  {
+   "id": "401865085",
+   "name": "Loyola Chicago Ramblers at Norfolk State Spartans",
+   "shortName": "LUC @ NORF",
+   "date": "2026-03-21T18:00Z",
+   "season": {
+    "year": 2026,
+    "type": 3,
+    "slug": "post-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": false,
+     "notes": [
+      {
+       "headline": "Women's NIT - 1st Round"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "54",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "18-15"
+        },
+        {
+         "type": "home",
+         "summary": "9-4"
+        },
+        {
+         "type": "road",
+         "summary": "7-10"
+        },
+        {
+         "type": "vsconf",
+         "summary": "11-3"
+        }
+       ],
+       "team": {
+        "id": "2450",
+        "abbreviation": "NORF",
+        "displayName": "Norfolk State Spartans",
+        "conferenceId": "16"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "58",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "15-17"
+        },
+        {
+         "type": "home",
+         "summary": "5-10"
+        },
+        {
+         "type": "road",
+         "summary": "9-6"
+        },
+        {
+         "type": "vsconf",
+         "summary": "9-9"
+        }
+       ],
+       "team": {
+        "id": "2350",
+        "abbreviation": "LUC",
+        "displayName": "Loyola Chicago Ramblers",
+        "conferenceId": "3"
+       }
+      }
+     ],
+     "tournamentId": 37
+    }
+   ]
+  },
+  {
+   "id": "401865091",
+   "name": "South Alabama Jaguars at Alcorn State Lady Braves",
+   "shortName": "USA @ ALCN",
+   "date": "2026-03-21T20:00Z",
+   "season": {
+    "year": 2026,
+    "type": 3,
+    "slug": "post-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": false,
+     "notes": [
+      {
+       "headline": "Women's NIT - 1st Round"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "65",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "17-14"
+        },
+        {
+         "type": "home",
+         "summary": "10-5"
+        },
+        {
+         "type": "road",
+         "summary": "7-7"
+        },
+        {
+         "type": "vsconf",
+         "summary": "14-4"
+        }
+       ],
+       "team": {
+        "id": "2016",
+        "abbreviation": "ALCN",
+        "displayName": "Alcorn State Lady Braves",
+        "conferenceId": "26"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "73",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "17-18"
+        },
+        {
+         "type": "home",
+         "summary": "9-7"
+        },
+        {
+         "type": "road",
+         "summary": "4-10"
+        },
+        {
+         "type": "vsconf",
+         "summary": "5-13"
+        }
+       ],
+       "team": {
+        "id": "6",
+        "abbreviation": "USA",
+        "displayName": "South Alabama Jaguars",
+        "conferenceId": "27"
+       }
+      }
+     ],
+     "tournamentId": 37
+    }
+   ]
+  },
+  {
+   "id": "401856512",
+   "name": "Southern Jaguars at South Carolina Gamecocks",
+   "shortName": "SOU @ SC",
+   "date": "2026-03-21T17:00Z",
+   "season": {
+    "year": 2026,
+    "type": 3,
+    "slug": "post-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": false,
+     "notes": [
+      {
+       "headline": "NCAA Women's Basketball Championship - Regional 4 in Sacramento - 1st Round"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "103",
+       "curatedRank": {
+        "current": 1
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "32-3"
+        },
+        {
+         "type": "home",
+         "summary": "17-0"
+        },
+        {
+         "type": "road",
+         "summary": "11-1"
+        },
+        {
+         "type": "vsconf",
+         "summary": "15-1"
+        }
+       ],
+       "team": {
+        "id": "2579",
+        "abbreviation": "SC",
+        "displayName": "South Carolina Gamecocks",
+        "conferenceId": "23"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "34",
+       "curatedRank": {
+        "current": 16
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "20-14"
+        },
+        {
+         "type": "home",
+         "summary": "9-2"
+        },
+        {
+         "type": "road",
+         "summary": "7-12"
+        },
+        {
+         "type": "vsconf",
+         "summary": "12-6"
+        }
+       ],
+       "team": {
+        "id": "2582",
+        "abbreviation": "SOU",
+        "displayName": "Southern Jaguars",
+        "conferenceId": "26"
+       }
+      }
+     ],
+     "tournamentId": 22
+    }
+   ]
+  },
+  {
+   "id": "401856503",
+   "name": "UTSA Roadrunners at UConn Huskies",
+   "shortName": "UTSA @ CONN",
+   "date": "2026-03-21T19:00Z",
+   "season": {
+    "year": 2026,
+    "type": 3,
+    "slug": "post-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": false,
+     "notes": [
+      {
+       "headline": "NCAA Women's Basketball Championship - Regional 1 in Fort Worth - 1st Round"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "90",
+       "curatedRank": {
+        "current": 1
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "35-0"
+        },
+        {
+         "type": "home",
+         "summary": "16-0"
+        },
+        {
+         "type": "road",
+         "summary": "12-0"
+        },
+        {
+         "type": "vsconf",
+         "summary": "20-0"
+        }
+       ],
+       "team": {
+        "id": "41",
+        "abbreviation": "CONN",
+        "displayName": "UConn Huskies",
+        "conferenceId": "4"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "52",
+       "curatedRank": {
+        "current": 16
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "18-16"
+        },
+        {
+         "type": "home",
+         "summary": "8-5"
+        },
+        {
+         "type": "road",
+         "summary": "5-10"
+        },
+        {
+         "type": "vsconf",
+         "summary": "9-9"
+        }
+       ],
+       "team": {
+        "id": "2636",
+        "abbreviation": "UTSA",
+        "displayName": "UTSA Roadrunners",
+        "conferenceId": "62"
+       }
+      }
+     ],
+     "tournamentId": 22
+    }
+   ]
+  },
+  {
+   "id": "401856516",
+   "name": "California Baptist Lancers at UCLA Bruins",
+   "shortName": "CBU @ UCLA",
+   "date": "2026-03-22T02:00Z",
+   "season": {
+    "year": 2026,
+    "type": 3,
+    "slug": "post-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": false,
+     "notes": [
+      {
+       "headline": "NCAA Women's Basketball Championship - Regional 2 in Sacramento - 1st Round"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "96",
+       "curatedRank": {
+        "current": 1
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "32-1"
+        },
+        {
+         "type": "home",
+         "summary": "15-0"
+        },
+        {
+         "type": "road",
+         "summary": "9-0"
+        },
+        {
+         "type": "vsconf",
+         "summary": "18-0"
+        }
+       ],
+       "team": {
+        "id": "26",
+        "abbreviation": "UCLA",
+        "displayName": "UCLA Bruins",
+        "conferenceId": "7"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "43",
+       "curatedRank": {
+        "current": 16
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "23-11"
+        },
+        {
+         "type": "home",
+         "summary": "10-5"
+        },
+        {
+         "type": "road",
+         "summary": "11-6"
+        },
+        {
+         "type": "vsconf",
+         "summary": "15-3"
+        }
+       ],
+       "team": {
+        "id": "2856",
+        "abbreviation": "CBU",
+        "displayName": "California Baptist Lancers",
+        "conferenceId": "30"
+       }
+      }
+     ],
+     "tournamentId": 22
+    }
+   ]
+  },
+  {
+   "id": "401856509",
+   "name": "Fairleigh Dickinson Knights at Iowa Hawkeyes",
+   "shortName": "FDU @ IOWA",
+   "date": "2026-03-21T20:27Z",
+   "season": {
+    "year": 2026,
+    "type": 3,
+    "slug": "post-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": false,
+     "notes": [
+      {
+       "headline": "NCAA Women's Basketball Championship - Regional 4 in Sacramento - 1st Round"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "58",
+       "curatedRank": {
+        "current": 2
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "27-6"
+        },
+        {
+         "type": "home",
+         "summary": "15-1"
+        },
+        {
+         "type": "road",
+         "summary": "8-3"
+        },
+        {
+         "type": "vsconf",
+         "summary": "15-3"
+        }
+       ],
+       "team": {
+        "id": "2294",
+        "abbreviation": "IOWA",
+        "displayName": "Iowa Hawkeyes",
+        "conferenceId": "7"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "48",
+       "curatedRank": {
+        "current": 15
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "30-5"
+        },
+        {
+         "type": "home",
+         "summary": "18-1"
+        },
+        {
+         "type": "road",
+         "summary": "12-4"
+        },
+        {
+         "type": "vsconf",
+         "summary": "18-0"
+        }
+       ],
+       "team": {
+        "id": "161",
+        "abbreviation": "FDU",
+        "displayName": "Fairleigh Dickinson Knights",
+        "conferenceId": "19"
+       }
+      }
+     ],
+     "tournamentId": 22
+    }
+   ]
+  },
+  {
+   "id": "401856505",
+   "name": "High Point Panthers at Vanderbilt Commodores",
+   "shortName": "HPU @ VAN",
+   "date": "2026-03-21T23:00Z",
+   "season": {
+    "year": 2026,
+    "type": 3,
+    "slug": "post-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": false,
+     "notes": [
+      {
+       "headline": "NCAA Women's Basketball Championship - Regional 1 in Fort Worth - 1st Round"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "102",
+       "curatedRank": {
+        "current": 2
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "28-4"
+        },
+        {
+         "type": "home",
+         "summary": "17-0"
+        },
+        {
+         "type": "road",
+         "summary": "7-2"
+        },
+        {
+         "type": "vsconf",
+         "summary": "13-3"
+        }
+       ],
+       "team": {
+        "id": "238",
+        "abbreviation": "VAN",
+        "displayName": "Vanderbilt Commodores",
+        "conferenceId": "23"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "61",
+       "curatedRank": {
+        "current": 15
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "27-6"
+        },
+        {
+         "type": "home",
+         "summary": "14-2"
+        },
+        {
+         "type": "road",
+         "summary": "8-4"
+        },
+        {
+         "type": "vsconf",
+         "summary": "13-3"
+        }
+       ],
+       "team": {
+        "id": "2272",
+        "abbreviation": "HPU",
+        "displayName": "High Point Panthers",
+        "conferenceId": "6"
+       }
+      }
+     ],
+     "tournamentId": 22
+    }
+   ]
+  },
+  {
+   "id": "401856538",
+   "name": "Howard Bison at Ohio State Buckeyes",
+   "shortName": "HOW @ OSU",
+   "date": "2026-03-21T15:30Z",
+   "season": {
+    "year": 2026,
+    "type": 3,
+    "slug": "post-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": false,
+     "notes": [
+      {
+       "headline": "NCAA Women's Basketball Championship - Regional 1 in Fort Worth - 1st Round"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "75",
+       "curatedRank": {
+        "current": 3
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "27-7"
+        },
+        {
+         "type": "home",
+         "summary": "15-3"
+        },
+        {
+         "type": "road",
+         "summary": "7-3"
+        },
+        {
+         "type": "vsconf",
+         "summary": "13-5"
+        }
+       ],
+       "team": {
+        "id": "194",
+        "abbreviation": "OSU",
+        "displayName": "Ohio State Buckeyes",
+        "conferenceId": "7"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "54",
+       "curatedRank": {
+        "current": 14
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "26-8"
+        },
+        {
+         "type": "home",
+         "summary": "11-0"
+        },
+        {
+         "type": "road",
+         "summary": "11-8"
+        },
+        {
+         "type": "vsconf",
+         "summary": "13-1"
+        }
+       ],
+       "team": {
+        "id": "47",
+        "abbreviation": "HOW",
+        "displayName": "Howard Bison",
+        "conferenceId": "16"
+       }
+      }
+     ],
+     "tournamentId": 22
+    }
+   ]
+  }
+ ]
+}

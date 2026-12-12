@@ -153,6 +153,10 @@ class Runner:
     def refresh_rankings(self, now: datetime) -> None:
         """The sport's standing of teams, every RANKINGS_REFRESH_S: the AP poll (NCAAF) or the standings (NHL: playoff
         seed per team, and the league scoring rate that becomes the Poisson model's lambda)."""
+        if self.sport.standings_url is not None and not needs_standings(self.params):
+            # Ranks are off and the sport has no win-probability model that needs the scoring rate: nothing to fetch.
+            self.ranks, self.ranks_at = {}, now
+            return
         source = "standings" if self.standings is not None else "ap"
         try:
             if self.standings is not None:
@@ -320,12 +324,14 @@ class Runner:
         pick = next((s for s in ranked if s.event_id == current), None)
         if pick is not None:
             prev = self.prev_games.get(pick.event_id)
-            signal_name = is_break_signal(prev, pick.game, self.sport.end_plays)
+            signal_name = is_break_signal(prev, pick.game, self.sport.end_plays,
+                                       score_signal=self.sport.score_is_break_signal)
             if signal_name == "halftime" and pick.event_id in self.decider.resumed:
                 # ESPN's status still says stop, but plays have been coming: the game is playing, so the status is not a
                 # break signal. What else the game says (a timeout, a period end) still is one.
                 self.stop_signal_set_aside = True
-                signal_name = is_break_signal(prev, pick.game, self.sport.end_plays, stop_resumed=True)
+                signal_name = is_break_signal(prev, pick.game, self.sport.end_plays, stop_resumed=True,
+                                               score_signal=self.sport.score_is_break_signal)
             if signal_name and not (self.armed.armed(now) and self.armed.reason == signal_name):
                 self.armed.arm(now, signal_name)
                 self.log.write("break_signal", event_id=pick.event_id, name=pick.game.short_name, signal=signal_name)
@@ -463,7 +469,8 @@ class Runner:
         self.log.write("switch", to=pick.event_id, name=pick.game.short_name, previous=previous, reason=reason,
                        dry_run=self.dry_run, applied=applied, detail=detail)
         text = (f"→ {pick.game.short_name or pick.game.name} ({self.params.tier_word(pick.tier)}, leverage {pick.leverage:.2f}, "
-                f"{reason}); was {prev_name or 'nothing'}" + (" [dry run]" if self.dry_run else ""))
+                f"{reason}); was {prev_name or 'nothing'}" + (f" [{pick.game.note}]" if pick.game.note else "")
+                + (" [dry run]" if self.dry_run else ""))
         if self.webhook:
             try:
                 discord_post(self.discord_http, self.webhook, text)
@@ -498,6 +505,17 @@ class Runner:
         self.log.write("stop", current=self.decider.current)
 
 
+def needs_standings(params: Params) -> bool:
+    """The standings feed is read when ranks count (playoff seeds) or the win-probability model needs the scoring rate."""
+    return params.use_ranks or params.wp_model == "poisson"
+
+
+def parse_use_ranks(raw: str | None, default: bool) -> bool:
+    """`USE_RANKS`: unset or empty is the sport's default; `0` is off; anything else is on (as it always was)."""
+    value = (raw or "").strip()
+    return default if not value else value != "0"
+
+
 def configure_params(sport: Sport, environ, log: JsonlLog) -> Params:
     """The sport's Params with the settings from the environment applied. `PREFERENCE_ORDER` and the retired
     `TEAM_WEIGHTING` (see preferences.py) raise ValueError on a bad value before anything is logged, and so do
@@ -518,7 +536,7 @@ def configure_params(sport: Sport, environ, log: JsonlLog) -> Params:
     if prefs.deprecated is not None:
         log.write("deprecated", **prefs.deprecated)
     params = replace(sport.params, preference_order=prefs.order, team_weighting=prefs.team_weighting,
-                     use_ranks=environ.get("USE_RANKS", "1").strip() != "0")
+                     use_ranks=parse_use_ranks(environ.get("USE_RANKS"), sport.use_ranks_default))
     params = apply_changes(params, channel_changes, commercial_changes)
     if ignored is not None:
         if any_set:
@@ -564,7 +582,8 @@ def main() -> int:
               "must be set when DRY_RUN=0", file=sys.stderr)
         return 2
 
-    standings_base, standings_path = split_url(sport.standings_url) if sport.standings_url else ("", "")
+    standings_base, standings_path = (split_url(sport.standings_url) if sport.standings_url and needs_standings(params)
+                                      else ("", ""))
     with make_http_client(espn_base, 10.0) as espn_http, \
             make_http_client(teamarr_url, 15.0) as teamarr_http, \
             make_http_client(dispatcharr_url, 10.0) as dispatcharr_http, \

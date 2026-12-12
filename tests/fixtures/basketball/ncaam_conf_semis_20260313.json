@@ -1,0 +1,799 @@
+{
+ "_source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates=20260313",
+ "_fetched": "2026-12-12",
+ "_trimmed": "fields the parser reads only",
+ "events": [
+  {
+   "id": "401851182",
+   "name": "Clemson Tigers at Duke Blue Devils",
+   "shortName": "CLEM VS DUKE",
+   "date": "2026-03-14T01:35Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "T. Rowe Price ACC Tournament - Semifinal"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "73",
+       "curatedRank": {
+        "current": 1
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "31-2"
+        },
+        {
+         "type": "home",
+         "summary": "15-0"
+        },
+        {
+         "type": "road",
+         "summary": "10-1"
+        },
+        {
+         "type": "vsconf",
+         "summary": "17-1"
+        }
+       ],
+       "team": {
+        "id": "150",
+        "abbreviation": "DUKE",
+        "displayName": "Duke Blue Devils",
+        "conferenceId": "2"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "61",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "24-10"
+        },
+        {
+         "type": "home",
+         "summary": "13-3"
+        },
+        {
+         "type": "road",
+         "summary": "6-5"
+        },
+        {
+         "type": "vsconf",
+         "summary": "12-6"
+        }
+       ],
+       "team": {
+        "id": "228",
+        "abbreviation": "CLEM",
+        "displayName": "Clemson Tigers",
+        "conferenceId": "2"
+       }
+      }
+     ],
+     "tournamentId": 3
+    }
+   ]
+  },
+  {
+   "id": "401851304",
+   "name": "Iowa State Cyclones at Arizona Wildcats",
+   "shortName": "ISU VS ARIZ",
+   "date": "2026-03-13T23:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "Phillips 66 Big 12 Tournament - Semifinal"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "82",
+       "curatedRank": {
+        "current": 2
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "31-2"
+        },
+        {
+         "type": "home",
+         "summary": "16-1"
+        },
+        {
+         "type": "road",
+         "summary": "9-1"
+        },
+        {
+         "type": "vsconf",
+         "summary": "16-2"
+        }
+       ],
+       "team": {
+        "id": "12",
+        "abbreviation": "ARIZ",
+        "displayName": "Arizona Wildcats",
+        "conferenceId": "8"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "80",
+       "curatedRank": {
+        "current": 7
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "27-7"
+        },
+        {
+         "type": "home",
+         "summary": "16-1"
+        },
+        {
+         "type": "road",
+         "summary": "5-5"
+        },
+        {
+         "type": "vsconf",
+         "summary": "12-6"
+        }
+       ],
+       "team": {
+        "id": "66",
+        "abbreviation": "ISU",
+        "displayName": "Iowa State Cyclones",
+        "conferenceId": "8"
+       }
+      }
+     ],
+     "tournamentId": 5
+    }
+   ]
+  },
+  {
+   "id": "401851380",
+   "name": "Ohio State Buckeyes at Michigan Wolverines",
+   "shortName": "OSU VS MICH",
+   "date": "2026-03-13T16:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "Big Ten Tournament - Quarterfinal"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "71",
+       "curatedRank": {
+        "current": 3
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "30-2"
+        },
+        {
+         "type": "home",
+         "summary": "14-1"
+        },
+        {
+         "type": "road",
+         "summary": "11-0"
+        },
+        {
+         "type": "vsconf",
+         "summary": "19-1"
+        }
+       ],
+       "team": {
+        "id": "130",
+        "abbreviation": "MICH",
+        "displayName": "Michigan Wolverines",
+        "conferenceId": "7"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "67",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "21-12"
+        },
+        {
+         "type": "home",
+         "summary": "14-3"
+        },
+        {
+         "type": "road",
+         "summary": "5-6"
+        },
+        {
+         "type": "vsconf",
+         "summary": "12-8"
+        }
+       ],
+       "team": {
+        "id": "194",
+        "abbreviation": "OSU",
+        "displayName": "Ohio State Buckeyes",
+        "conferenceId": "7"
+       }
+      }
+     ],
+     "tournamentId": 9
+    }
+   ]
+  },
+  {
+   "id": "401851565",
+   "name": "Kentucky Wildcats at Florida Gators",
+   "shortName": "UK VS FLA",
+   "date": "2026-03-13T17:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "SEC Tournament - Quarterfinal"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "71",
+       "curatedRank": {
+        "current": 4
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "26-6"
+        },
+        {
+         "type": "home",
+         "summary": "14-1"
+        },
+        {
+         "type": "road",
+         "summary": "8-2"
+        },
+        {
+         "type": "vsconf",
+         "summary": "16-2"
+        }
+       ],
+       "team": {
+        "id": "57",
+        "abbreviation": "FLA",
+        "displayName": "Florida Gators",
+        "conferenceId": "23"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "63",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "21-13"
+        },
+        {
+         "type": "home",
+         "summary": "14-4"
+        },
+        {
+         "type": "road",
+         "summary": "4-6"
+        },
+        {
+         "type": "vsconf",
+         "summary": "10-8"
+        }
+       ],
+       "team": {
+        "id": "96",
+        "abbreviation": "UK",
+        "displayName": "Kentucky Wildcats",
+        "conferenceId": "23"
+       }
+      }
+     ],
+     "tournamentId": 27
+    }
+   ]
+  },
+  {
+   "id": "401851305",
+   "name": "Kansas Jayhawks at Houston Cougars",
+   "shortName": "KU VS HOU",
+   "date": "2026-03-14T01:50Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "Phillips 66 Big 12 Tournament - Semifinal"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "69",
+       "curatedRank": {
+        "current": 5
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "28-5"
+        },
+        {
+         "type": "home",
+         "summary": "15-1"
+        },
+        {
+         "type": "road",
+         "summary": "6-3"
+        },
+        {
+         "type": "vsconf",
+         "summary": "14-4"
+        }
+       ],
+       "team": {
+        "id": "248",
+        "abbreviation": "HOU",
+        "displayName": "Houston Cougars",
+        "conferenceId": "8"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "47",
+       "curatedRank": {
+        "current": 14
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "23-10"
+        },
+        {
+         "type": "home",
+         "summary": "13-2"
+        },
+        {
+         "type": "road",
+         "summary": "5-6"
+        },
+        {
+         "type": "vsconf",
+         "summary": "12-6"
+        }
+       ],
+       "team": {
+        "id": "2305",
+        "abbreviation": "KU",
+        "displayName": "Kansas Jayhawks",
+        "conferenceId": "8"
+       }
+      }
+     ],
+     "tournamentId": 5
+    }
+   ]
+  },
+  {
+   "id": "401851316",
+   "name": "Georgetown Hoyas at UConn Huskies",
+   "shortName": "GTWN VS CONN",
+   "date": "2026-03-14T00:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "Big East Tournament - Semifinal"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "67",
+       "curatedRank": {
+        "current": 6
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "29-4"
+        },
+        {
+         "type": "home",
+         "summary": "15-2"
+        },
+        {
+         "type": "road",
+         "summary": "9-2"
+        },
+        {
+         "type": "vsconf",
+         "summary": "17-3"
+        }
+       ],
+       "team": {
+        "id": "41",
+        "abbreviation": "CONN",
+        "displayName": "UConn Huskies",
+        "conferenceId": "4"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "51",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "16-18"
+        },
+        {
+         "type": "home",
+         "summary": "10-7"
+        },
+        {
+         "type": "road",
+         "summary": "4-8"
+        },
+        {
+         "type": "vsconf",
+         "summary": "6-14"
+        }
+       ],
+       "team": {
+        "id": "46",
+        "abbreviation": "GTWN",
+        "displayName": "Georgetown Hoyas",
+        "conferenceId": "4"
+       }
+      }
+     ],
+     "tournamentId": 6
+    }
+   ]
+  },
+  {
+   "id": "401851383",
+   "name": "UCLA Bruins at Michigan State Spartans",
+   "shortName": "UCLA VS MSU",
+   "date": "2026-03-14T01:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "Big Ten Tournament - Quarterfinal"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "84",
+       "curatedRank": {
+        "current": 8
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "25-7"
+        },
+        {
+         "type": "home",
+         "summary": "15-2"
+        },
+        {
+         "type": "road",
+         "summary": "6-4"
+        },
+        {
+         "type": "vsconf",
+         "summary": "15-5"
+        }
+       ],
+       "team": {
+        "id": "127",
+        "abbreviation": "MSU",
+        "displayName": "Michigan State Spartans",
+        "conferenceId": "7"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "88",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "23-10"
+        },
+        {
+         "type": "home",
+         "summary": "17-1"
+        },
+        {
+         "type": "road",
+         "summary": "4-6"
+        },
+        {
+         "type": "vsconf",
+         "summary": "13-7"
+        }
+       ],
+       "team": {
+        "id": "26",
+        "abbreviation": "UCLA",
+        "displayName": "UCLA Bruins",
+        "conferenceId": "7"
+       }
+      }
+     ],
+     "tournamentId": 9
+    }
+   ]
+  },
+  {
+   "id": "401851381",
+   "name": "Wisconsin Badgers at Illinois Fighting Illini",
+   "shortName": "WIS VS ILL",
+   "date": "2026-03-13T18:30Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 3,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "Big Ten Tournament - Quarterfinal"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "88",
+       "curatedRank": {
+        "current": 9
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "24-8"
+        },
+        {
+         "type": "home",
+         "summary": "14-3"
+        },
+        {
+         "type": "road",
+         "summary": "8-2"
+        },
+        {
+         "type": "vsconf",
+         "summary": "15-5"
+        }
+       ],
+       "team": {
+        "id": "356",
+        "abbreviation": "ILL",
+        "displayName": "Illinois Fighting Illini",
+        "conferenceId": "7"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "91",
+       "curatedRank": {
+        "current": 23
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "24-9"
+        },
+        {
+         "type": "home",
+         "summary": "15-2"
+        },
+        {
+         "type": "road",
+         "summary": "6-5"
+        },
+        {
+         "type": "vsconf",
+         "summary": "14-6"
+        }
+       ],
+       "team": {
+        "id": "275",
+        "abbreviation": "WIS",
+        "displayName": "Wisconsin Badgers",
+        "conferenceId": "7"
+       }
+      }
+     ],
+     "tournamentId": 9
+    }
+   ]
+  }
+ ]
+}

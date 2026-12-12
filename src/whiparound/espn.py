@@ -22,6 +22,7 @@ class PeriodRules:
     regulation_periods: int = 4
     break_status_id: str = "23"      # ESPN status type id of the scheduled stop (halftime; the NHL's intermission)
     break_midgame: bool = True       # True: the stop is once, at the middle (progress 0.5). False: after every period
+    read_notes: bool = False         # parse competitions[0].notes[0].headline into Game.note (the basketball profiles)
 
 
 @dataclass(frozen=True)
@@ -53,6 +54,7 @@ class Game:
     last_play_id: str | None = None
     wp_carried: bool = False  # home_wp is the last one seen on an earlier poll, not this snapshot's
     rules: PeriodRules = PeriodRules()
+    note: str | None = None  # the event's first notes[].headline ("NBA Cup - Group Play"); only for profiles that read it
 
     @property
     def margin(self) -> int:
@@ -83,6 +85,14 @@ def _record(c: dict) -> str | None:
         if isinstance(r, dict) and r.get("type") == "total":
             summary = r.get("summary")
             return summary if isinstance(summary, str) and summary else None
+    return None
+
+
+def _note(comp: dict) -> str | None:
+    for n in comp.get("notes") or []:
+        headline = n.get("headline") if isinstance(n, dict) else None
+        if isinstance(headline, str) and headline.strip():
+            return headline.strip()
     return None
 
 
@@ -138,6 +148,7 @@ def parse_scoreboard(data: dict, rules: PeriodRules = PeriodRules()) -> list[Gam
             date=date,
             last_play_id=str(last_play.get("id")) if last_play.get("id") not in (None, "") else None,
             rules=rules,
+            note=_note(comp) if rules.read_notes else None,
         ))
     return games
 

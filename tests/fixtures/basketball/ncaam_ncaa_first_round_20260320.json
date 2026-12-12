@@ -1,0 +1,799 @@
+{
+ "_source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates=20260320",
+ "_fetched": "2026-12-12",
+ "_trimmed": "fields the parser reads only",
+ "events": [
+  {
+   "id": "401856529",
+   "name": "Long Island University Sharks at Arizona Wildcats",
+   "shortName": "LIU VS ARIZ",
+   "date": "2026-03-20T17:35Z",
+   "season": {
+    "year": 2026,
+    "type": 3,
+    "slug": "post-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "NCAA Men's Basketball Championship - West Region - 1st Round"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "92",
+       "curatedRank": {
+        "current": 1
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "33-2"
+        },
+        {
+         "type": "home",
+         "summary": "16-1"
+        },
+        {
+         "type": "road",
+         "summary": "9-1"
+        },
+        {
+         "type": "vsconf",
+         "summary": "16-2"
+        }
+       ],
+       "team": {
+        "id": "12",
+        "abbreviation": "ARIZ",
+        "displayName": "Arizona Wildcats",
+        "conferenceId": "8"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "58",
+       "curatedRank": {
+        "current": 16
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "24-11"
+        },
+        {
+         "type": "home",
+         "summary": "14-1"
+        },
+        {
+         "type": "road",
+         "summary": "10-9"
+        },
+        {
+         "type": "vsconf",
+         "summary": "15-3"
+        }
+       ],
+       "team": {
+        "id": "112358",
+        "abbreviation": "LIU",
+        "displayName": "Long Island University Sharks",
+        "conferenceId": "19"
+       }
+      }
+     ],
+     "tournamentId": 22
+    }
+   ]
+  },
+  {
+   "id": "401856523",
+   "name": "Prairie View A&M Panthers at Florida Gators",
+   "shortName": "PV VS FLA",
+   "date": "2026-03-21T01:25Z",
+   "season": {
+    "year": 2026,
+    "type": 3,
+    "slug": "post-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "NCAA Men's Basketball Championship - South Region - 1st Round"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "114",
+       "curatedRank": {
+        "current": 1
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "27-7"
+        },
+        {
+         "type": "home",
+         "summary": "14-1"
+        },
+        {
+         "type": "road",
+         "summary": "8-2"
+        },
+        {
+         "type": "vsconf",
+         "summary": "16-2"
+        }
+       ],
+       "team": {
+        "id": "57",
+        "abbreviation": "FLA",
+        "displayName": "Florida Gators",
+        "conferenceId": "23"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "55",
+       "curatedRank": {
+        "current": 16
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "19-18"
+        },
+        {
+         "type": "home",
+         "summary": "10-3"
+        },
+        {
+         "type": "road",
+         "summary": "3-13"
+        },
+        {
+         "type": "vsconf",
+         "summary": "9-9"
+        }
+       ],
+       "team": {
+        "id": "2504",
+        "abbreviation": "PV",
+        "displayName": "Prairie View A&M Panthers",
+        "conferenceId": "26"
+       }
+      }
+     ],
+     "tournamentId": 22
+    }
+   ]
+  },
+  {
+   "id": "401856524",
+   "name": "Tennessee State Tigers at Iowa State Cyclones",
+   "shortName": "TNST VS ISU",
+   "date": "2026-03-20T19:07Z",
+   "season": {
+    "year": 2026,
+    "type": 3,
+    "slug": "post-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "NCAA Men's Basketball Championship - Midwest Region - 1st Round"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "108",
+       "curatedRank": {
+        "current": 2
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "28-7"
+        },
+        {
+         "type": "home",
+         "summary": "16-1"
+        },
+        {
+         "type": "road",
+         "summary": "5-5"
+        },
+        {
+         "type": "vsconf",
+         "summary": "12-6"
+        }
+       ],
+       "team": {
+        "id": "66",
+        "abbreviation": "ISU",
+        "displayName": "Iowa State Cyclones",
+        "conferenceId": "8"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "74",
+       "curatedRank": {
+        "current": 15
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "23-10"
+        },
+        {
+         "type": "home",
+         "summary": "10-2"
+        },
+        {
+         "type": "road",
+         "summary": "10-7"
+        },
+        {
+         "type": "vsconf",
+         "summary": "15-5"
+        }
+       ],
+       "team": {
+        "id": "2634",
+        "abbreviation": "TNST",
+        "displayName": "Tennessee State Tigers",
+        "conferenceId": "20"
+       }
+      }
+     ],
+     "tournamentId": 22
+    }
+   ]
+  },
+  {
+   "id": "401856519",
+   "name": "Queens University Royals at Purdue Boilermakers",
+   "shortName": "QUC VS PUR",
+   "date": "2026-03-20T23:35Z",
+   "season": {
+    "year": 2026,
+    "type": 3,
+    "slug": "post-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "NCAA Men's Basketball Championship - West Region - 1st Round"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "104",
+       "curatedRank": {
+        "current": 2
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "28-8"
+        },
+        {
+         "type": "home",
+         "summary": "12-5"
+        },
+        {
+         "type": "road",
+         "summary": "8-3"
+        },
+        {
+         "type": "vsconf",
+         "summary": "13-7"
+        }
+       ],
+       "team": {
+        "id": "2509",
+        "abbreviation": "PUR",
+        "displayName": "Purdue Boilermakers",
+        "conferenceId": "7"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "71",
+       "curatedRank": {
+        "current": 15
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "21-14"
+        },
+        {
+         "type": "home",
+         "summary": "12-2"
+        },
+        {
+         "type": "road",
+         "summary": "6-10"
+        },
+        {
+         "type": "vsconf",
+         "summary": "13-5"
+        }
+       ],
+       "team": {
+        "id": "2511",
+        "abbreviation": "QUC",
+        "displayName": "Queens University Royals",
+        "conferenceId": "46"
+       }
+      }
+     ],
+     "tournamentId": 22
+    }
+   ]
+  },
+  {
+   "id": "401856497",
+   "name": "Furman Paladins at UConn Huskies",
+   "shortName": "FUR VS CONN",
+   "date": "2026-03-21T02:31Z",
+   "season": {
+    "year": 2026,
+    "type": 3,
+    "slug": "post-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "NCAA Men's Basketball Championship - East Region - 1st Round"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "82",
+       "curatedRank": {
+        "current": 2
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "30-5"
+        },
+        {
+         "type": "home",
+         "summary": "15-2"
+        },
+        {
+         "type": "road",
+         "summary": "9-3"
+        },
+        {
+         "type": "vsconf",
+         "summary": "17-3"
+        }
+       ],
+       "team": {
+        "id": "41",
+        "abbreviation": "CONN",
+        "displayName": "UConn Huskies",
+        "conferenceId": "4"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "71",
+       "curatedRank": {
+        "current": 15
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "22-13"
+        },
+        {
+         "type": "home",
+         "summary": "11-5"
+        },
+        {
+         "type": "road",
+         "summary": "7-5"
+        },
+        {
+         "type": "vsconf",
+         "summary": "10-8"
+        }
+       ],
+       "team": {
+        "id": "231",
+        "abbreviation": "FUR",
+        "displayName": "Furman Paladins",
+        "conferenceId": "24"
+       }
+      }
+     ],
+     "tournamentId": 22
+    }
+   ]
+  },
+  {
+   "id": "401856526",
+   "name": "Wright State Raiders at Virginia Cavaliers",
+   "shortName": "WRST VS UVA",
+   "date": "2026-03-20T17:50Z",
+   "season": {
+    "year": 2026,
+    "type": 3,
+    "slug": "post-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "NCAA Men's Basketball Championship - Midwest Region - 1st Round"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "82",
+       "curatedRank": {
+        "current": 3
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "30-5"
+        },
+        {
+         "type": "home",
+         "summary": "16-1"
+        },
+        {
+         "type": "road",
+         "summary": "8-2"
+        },
+        {
+         "type": "vsconf",
+         "summary": "15-3"
+        }
+       ],
+       "team": {
+        "id": "258",
+        "abbreviation": "UVA",
+        "displayName": "Virginia Cavaliers",
+        "conferenceId": "2"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "73",
+       "curatedRank": {
+        "current": 14
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "23-12"
+        },
+        {
+         "type": "home",
+         "summary": "11-5"
+        },
+        {
+         "type": "road",
+         "summary": "9-5"
+        },
+        {
+         "type": "vsconf",
+         "summary": "15-5"
+        }
+       ],
+       "team": {
+        "id": "2750",
+        "abbreviation": "WRST",
+        "displayName": "Wright State Raiders",
+        "conferenceId": "45"
+       }
+      }
+     ],
+     "tournamentId": 22
+    }
+   ]
+  },
+  {
+   "id": "401856521",
+   "name": "Hofstra Pride at Alabama Crimson Tide",
+   "shortName": "HOF VS ALA",
+   "date": "2026-03-20T19:15Z",
+   "season": {
+    "year": 2026,
+    "type": 3,
+    "slug": "post-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "NCAA Men's Basketball Championship - Midwest Region - 1st Round"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "90",
+       "curatedRank": {
+        "current": 4
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "24-9"
+        },
+        {
+         "type": "home",
+         "summary": "12-3"
+        },
+        {
+         "type": "road",
+         "summary": "7-3"
+        },
+        {
+         "type": "vsconf",
+         "summary": "13-5"
+        }
+       ],
+       "team": {
+        "id": "333",
+        "abbreviation": "ALA",
+        "displayName": "Alabama Crimson Tide",
+        "conferenceId": "23"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "70",
+       "curatedRank": {
+        "current": 13
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "24-11"
+        },
+        {
+         "type": "home",
+         "summary": "10-2"
+        },
+        {
+         "type": "road",
+         "summary": "9-8"
+        },
+        {
+         "type": "vsconf",
+         "summary": "12-6"
+        }
+       ],
+       "team": {
+        "id": "2275",
+        "abbreviation": "HOF",
+        "displayName": "Hofstra Pride",
+        "conferenceId": "10"
+       }
+      }
+     ],
+     "tournamentId": 22
+    }
+   ]
+  },
+  {
+   "id": "401856495",
+   "name": "California Baptist Lancers at Kansas Jayhawks",
+   "shortName": "CBU VS KU",
+   "date": "2026-03-21T02:07Z",
+   "season": {
+    "year": 2026,
+    "type": 3,
+    "slug": "post-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "NCAA Men's Basketball Championship - East Region - 1st Round"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "68",
+       "curatedRank": {
+        "current": 4
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "24-10"
+        },
+        {
+         "type": "home",
+         "summary": "13-2"
+        },
+        {
+         "type": "road",
+         "summary": "5-6"
+        },
+        {
+         "type": "vsconf",
+         "summary": "12-6"
+        }
+       ],
+       "team": {
+        "id": "2305",
+        "abbreviation": "KU",
+        "displayName": "Kansas Jayhawks",
+        "conferenceId": "8"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "60",
+       "curatedRank": {
+        "current": 13
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "25-9"
+        },
+        {
+         "type": "home",
+         "summary": "15-0"
+        },
+        {
+         "type": "road",
+         "summary": "7-8"
+        },
+        {
+         "type": "vsconf",
+         "summary": "13-5"
+        }
+       ],
+       "team": {
+        "id": "2856",
+        "abbreviation": "CBU",
+        "displayName": "California Baptist Lancers",
+        "conferenceId": "30"
+       }
+      }
+     ],
+     "tournamentId": 22
+    }
+   ]
+  }
+ ]
+}

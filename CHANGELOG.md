@@ -4,6 +4,26 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version in `pyproject.toml` is the single source.
 
+## Unreleased
+
+### Added
+
+- Three sport profiles, `SPORT=nba`, `ncaam` and `ncaaw` (NBA, men's and women's college basketball), with their own logos,
+  example team lists, log files and Teamarr leagues. Their starting numbers are guesses to be tuned from logs; halftime's
+  status id in basketball (`23`) is assumed, not seen live. `SPORT=ncaaf` and `SPORT=nhl` are unchanged.
+- `Params.shield_late_s` (default 0 = off): when above 0 the late-close shield also needs that many seconds or fewer left, or
+  overtime. Basketball sets 300.
+- A score change is not a break signal for the basketball profiles (`Sport.score_is_break_signal`); timeouts, the period
+  change, the end plays and halftime still are.
+- `Params.fewer_keep_period` (default 3): the period `CHANNEL_CHANGES=fewer` keeps a listed game undecided before; 2 for `ncaam`.
+- `USE_RANKS` defaults per sport (`Sport.use_ranks_default`): off for the NBA, on elsewhere. With ranks off and no Poisson
+  model the standings are never fetched and no standings client is opened. `USE_RANKS=1` on the NBA makes "both teams at
+  playoff seed 6 or better" the ranked tier.
+- `Game.note`: the event's first `notes[].headline`, parsed for the basketball profiles only; appended in brackets to the Discord
+  switch post and written as `note` in the pick's `inputs` when present. A label, no rule.
+- The `start` log line's `params` carry the two new fields, `shield_late_s` and `fewer_keep_period`, for every sport.
+- Not yet: conference tables for basketball. `LISTED_CONFERENCES` on `ncaam` and `ncaaw` resolves against the football ids.
+
 ## 0.2.0 - 2026-12-07
 
 ### Added

@@ -1,0 +1,1323 @@
+{
+ "_source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates=20260228",
+ "_fetched": "2026-12-12",
+ "_trimmed": "fields the parser reads only",
+ "events": [
+  {
+   "id": "401820771",
+   "name": "Virginia Cavaliers at Duke Blue Devils",
+   "shortName": "UVA @ DUKE",
+   "date": "2026-02-28T17:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "77",
+       "curatedRank": {
+        "current": 1
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "27-2"
+        },
+        {
+         "type": "home",
+         "summary": "14-0"
+        },
+        {
+         "type": "road",
+         "summary": "9-1"
+        },
+        {
+         "type": "vsconf",
+         "summary": "15-1"
+        }
+       ],
+       "team": {
+        "id": "150",
+        "abbreviation": "DUKE",
+        "displayName": "Duke Blue Devils",
+        "conferenceId": "2"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "51",
+       "curatedRank": {
+        "current": 11
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "25-4"
+        },
+        {
+         "type": "home",
+         "summary": "14-1"
+        },
+        {
+         "type": "road",
+         "summary": "8-2"
+        },
+        {
+         "type": "vsconf",
+         "summary": "13-3"
+        }
+       ],
+       "team": {
+        "id": "258",
+        "abbreviation": "UVA",
+        "displayName": "Virginia Cavaliers",
+        "conferenceId": "2"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401827707",
+   "name": "Kansas Jayhawks at Arizona Wildcats",
+   "shortName": "KU @ ARIZ",
+   "date": "2026-02-28T21:05Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "84",
+       "curatedRank": {
+        "current": 2
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "27-2"
+        },
+        {
+         "type": "home",
+         "summary": "15-1"
+        },
+        {
+         "type": "road",
+         "summary": "8-1"
+        },
+        {
+         "type": "vsconf",
+         "summary": "14-2"
+        }
+       ],
+       "team": {
+        "id": "12",
+        "abbreviation": "ARIZ",
+        "displayName": "Arizona Wildcats",
+        "conferenceId": "8"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "61",
+       "curatedRank": {
+        "current": 14
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "21-8"
+        },
+        {
+         "type": "home",
+         "summary": "12-2"
+        },
+        {
+         "type": "road",
+         "summary": "5-5"
+        },
+        {
+         "type": "vsconf",
+         "summary": "11-5"
+        }
+       ],
+       "team": {
+        "id": "2305",
+        "abbreviation": "KU",
+        "displayName": "Kansas Jayhawks",
+        "conferenceId": "8"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401827712",
+   "name": "Texas Tech Red Raiders at Iowa State Cyclones",
+   "shortName": "TTU @ ISU",
+   "date": "2026-02-28T21:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "73",
+       "curatedRank": {
+        "current": 4
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "24-5"
+        },
+        {
+         "type": "home",
+         "summary": "15-1"
+        },
+        {
+         "type": "road",
+         "summary": "5-4"
+        },
+        {
+         "type": "vsconf",
+         "summary": "11-5"
+        }
+       ],
+       "team": {
+        "id": "66",
+        "abbreviation": "ISU",
+        "displayName": "Iowa State Cyclones",
+        "conferenceId": "8"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "82",
+       "curatedRank": {
+        "current": 16
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "22-7"
+        },
+        {
+         "type": "home",
+         "summary": "14-1"
+        },
+        {
+         "type": "road",
+         "summary": "5-4"
+        },
+        {
+         "type": "vsconf",
+         "summary": "12-4"
+        }
+       ],
+       "team": {
+        "id": "2641",
+        "abbreviation": "TTU",
+        "displayName": "Texas Tech Red Raiders",
+        "conferenceId": "8"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401827711",
+   "name": "Colorado Buffaloes at Houston Cougars",
+   "shortName": "COLO @ HOU",
+   "date": "2026-02-28T17:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "102",
+       "curatedRank": {
+        "current": 5
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "24-5"
+        },
+        {
+         "type": "home",
+         "summary": "14-1"
+        },
+        {
+         "type": "road",
+         "summary": "5-3"
+        },
+        {
+         "type": "vsconf",
+         "summary": "12-4"
+        }
+       ],
+       "team": {
+        "id": "248",
+        "abbreviation": "HOU",
+        "displayName": "Houston Cougars",
+        "conferenceId": "8"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "62",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "16-13"
+        },
+        {
+         "type": "home",
+         "summary": "13-4"
+        },
+        {
+         "type": "road",
+         "summary": "1-8"
+        },
+        {
+         "type": "vsconf",
+         "summary": "6-10"
+        }
+       ],
+       "team": {
+        "id": "38",
+        "abbreviation": "COLO",
+        "displayName": "Colorado Buffaloes",
+        "conferenceId": "8"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401822963",
+   "name": "Seton Hall Pirates at UConn Huskies",
+   "shortName": "HALL @ CONN",
+   "date": "2026-02-28T17:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "71",
+       "curatedRank": {
+        "current": 6
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "27-3"
+        },
+        {
+         "type": "home",
+         "summary": "15-2"
+        },
+        {
+         "type": "road",
+         "summary": "9-1"
+        },
+        {
+         "type": "vsconf",
+         "summary": "17-2"
+        }
+       ],
+       "team": {
+        "id": "41",
+        "abbreviation": "CONN",
+        "displayName": "UConn Huskies",
+        "conferenceId": "4"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "67",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "19-10"
+        },
+        {
+         "type": "home",
+         "summary": "12-4"
+        },
+        {
+         "type": "road",
+         "summary": "5-5"
+        },
+        {
+         "type": "vsconf",
+         "summary": "9-9"
+        }
+       ],
+       "team": {
+        "id": "2550",
+        "abbreviation": "HALL",
+        "displayName": "Seton Hall Pirates",
+        "conferenceId": "4"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401808266",
+   "name": "Arkansas Razorbacks at Florida Gators",
+   "shortName": "ARK @ FLA",
+   "date": "2026-03-01T01:30Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "111",
+       "curatedRank": {
+        "current": 7
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "23-6"
+        },
+        {
+         "type": "home",
+         "summary": "13-1"
+        },
+        {
+         "type": "road",
+         "summary": "7-2"
+        },
+        {
+         "type": "vsconf",
+         "summary": "14-2"
+        }
+       ],
+       "team": {
+        "id": "57",
+        "abbreviation": "FLA",
+        "displayName": "Florida Gators",
+        "conferenceId": "23"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "77",
+       "curatedRank": {
+        "current": 20
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "21-8"
+        },
+        {
+         "type": "home",
+         "summary": "16-1"
+        },
+        {
+         "type": "road",
+         "summary": "4-5"
+        },
+        {
+         "type": "vsconf",
+         "summary": "11-5"
+        }
+       ],
+       "team": {
+        "id": "8",
+        "abbreviation": "ARK",
+        "displayName": "Arkansas Razorbacks",
+        "conferenceId": "23"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401829265",
+   "name": "Gonzaga Bulldogs at Saint Mary's Gaels",
+   "shortName": "GONZ @ SMC",
+   "date": "2026-03-01T03:30Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "70",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "27-4"
+        },
+        {
+         "type": "home",
+         "summary": "17-0"
+        },
+        {
+         "type": "road",
+         "summary": "8-2"
+        },
+        {
+         "type": "vsconf",
+         "summary": "16-2"
+        }
+       ],
+       "team": {
+        "id": "2608",
+        "abbreviation": "SMC",
+        "displayName": "Saint Mary's Gaels",
+        "conferenceId": "29"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "59",
+       "curatedRank": {
+        "current": 9
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "28-3"
+        },
+        {
+         "type": "home",
+         "summary": "15-0"
+        },
+        {
+         "type": "road",
+         "summary": "8-2"
+        },
+        {
+         "type": "vsconf",
+         "summary": "16-2"
+        }
+       ],
+       "team": {
+        "id": "2250",
+        "abbreviation": "GONZ",
+        "displayName": "Gonzaga Bulldogs",
+        "conferenceId": "29"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401825548",
+   "name": "Nebraska Cornhuskers at USC Trojans",
+   "shortName": "NEB @ USC",
+   "date": "2026-02-28T21:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "67",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "18-11"
+        },
+        {
+         "type": "home",
+         "summary": "9-6"
+        },
+        {
+         "type": "road",
+         "summary": "5-5"
+        },
+        {
+         "type": "vsconf",
+         "summary": "7-11"
+        }
+       ],
+       "team": {
+        "id": "30",
+        "abbreviation": "USC",
+        "displayName": "USC Trojans",
+        "conferenceId": "7"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "82",
+       "curatedRank": {
+        "current": 12
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "25-4"
+        },
+        {
+         "type": "home",
+         "summary": "15-2"
+        },
+        {
+         "type": "road",
+         "summary": "7-2"
+        },
+        {
+         "type": "vsconf",
+         "summary": "14-4"
+        }
+       ],
+       "team": {
+        "id": "158",
+        "abbreviation": "NEB",
+        "displayName": "Nebraska Cornhuskers",
+        "conferenceId": "7"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401822962",
+   "name": "Villanova Wildcats at St. John's Red Storm",
+   "shortName": "VILL @ SJU",
+   "date": "2026-03-01T01:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "89",
+       "curatedRank": {
+        "current": 15
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "23-6"
+        },
+        {
+         "type": "home",
+         "summary": "14-2"
+        },
+        {
+         "type": "road",
+         "summary": "8-1"
+        },
+        {
+         "type": "vsconf",
+         "summary": "16-2"
+        }
+       ],
+       "team": {
+        "id": "2599",
+        "abbreviation": "SJU",
+        "displayName": "St. John's Red Storm",
+        "conferenceId": "4"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "57",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "22-7"
+        },
+        {
+         "type": "home",
+         "summary": "13-3"
+        },
+        {
+         "type": "road",
+         "summary": "8-3"
+        },
+        {
+         "type": "vsconf",
+         "summary": "13-5"
+        }
+       ],
+       "team": {
+        "id": "222",
+        "abbreviation": "VILL",
+        "displayName": "Villanova Wildcats",
+        "conferenceId": "4"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401808271",
+   "name": "Alabama Crimson Tide at Tennessee Volunteers",
+   "shortName": "ALA @ TENN",
+   "date": "2026-02-28T23:10Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "69",
+       "curatedRank": {
+        "current": 22
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "20-9"
+        },
+        {
+         "type": "home",
+         "summary": "14-2"
+        },
+        {
+         "type": "road",
+         "summary": "4-5"
+        },
+        {
+         "type": "vsconf",
+         "summary": "10-6"
+        }
+       ],
+       "team": {
+        "id": "2633",
+        "abbreviation": "TENN",
+        "displayName": "Tennessee Volunteers",
+        "conferenceId": "23"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "71",
+       "curatedRank": {
+        "current": 17
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "22-7"
+        },
+        {
+         "type": "home",
+         "summary": "11-3"
+        },
+        {
+         "type": "road",
+         "summary": "7-2"
+        },
+        {
+         "type": "vsconf",
+         "summary": "12-4"
+        }
+       ],
+       "team": {
+        "id": "333",
+        "abbreviation": "ALA",
+        "displayName": "Alabama Crimson Tide",
+        "conferenceId": "23"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401820774",
+   "name": "Virginia Tech Hokies at North Carolina Tar Heels",
+   "shortName": "VT @ UNC",
+   "date": "2026-03-01T01:30Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "89",
+       "curatedRank": {
+        "current": 18
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "23-6"
+        },
+        {
+         "type": "home",
+         "summary": "17-0"
+        },
+        {
+         "type": "road",
+         "summary": "4-5"
+        },
+        {
+         "type": "vsconf",
+         "summary": "11-5"
+        }
+       ],
+       "team": {
+        "id": "153",
+        "abbreviation": "UNC",
+        "displayName": "North Carolina Tar Heels",
+        "conferenceId": "2"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "82",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "18-11"
+        },
+        {
+         "type": "home",
+         "summary": "13-3"
+        },
+        {
+         "type": "road",
+         "summary": "3-6"
+        },
+        {
+         "type": "vsconf",
+         "summary": "7-9"
+        }
+       ],
+       "team": {
+        "id": "259",
+        "abbreviation": "VT",
+        "displayName": "Virginia Tech Hokies",
+        "conferenceId": "2"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401827714",
+   "name": "BYU Cougars at West Virginia Mountaineers",
+   "shortName": "BYU @ WVU",
+   "date": "2026-02-28T22:30Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "79",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "17-12"
+        },
+        {
+         "type": "home",
+         "summary": "14-3"
+        },
+        {
+         "type": "road",
+         "summary": "3-5"
+        },
+        {
+         "type": "vsconf",
+         "summary": "8-8"
+        }
+       ],
+       "team": {
+        "id": "277",
+        "abbreviation": "WVU",
+        "displayName": "West Virginia Mountaineers",
+        "conferenceId": "8"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "71",
+       "curatedRank": {
+        "current": 19
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "20-9"
+        },
+        {
+         "type": "home",
+         "summary": "13-3"
+        },
+        {
+         "type": "road",
+         "summary": "3-5"
+        },
+        {
+         "type": "vsconf",
+         "summary": "8-8"
+        }
+       ],
+       "team": {
+        "id": "252",
+        "abbreviation": "BYU",
+        "displayName": "BYU Cougars",
+        "conferenceId": "8"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401828449",
+   "name": "Duquesne Dukes at Saint Louis Billikens",
+   "shortName": "DUQ @ SLU",
+   "date": "2026-03-01T01:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "91",
+       "curatedRank": {
+        "current": 23
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "26-3"
+        },
+        {
+         "type": "home",
+         "summary": "18-0"
+        },
+        {
+         "type": "road",
+         "summary": "7-2"
+        },
+        {
+         "type": "vsconf",
+         "summary": "14-2"
+        }
+       ],
+       "team": {
+        "id": "139",
+        "abbreviation": "SLU",
+        "displayName": "Saint Louis Billikens",
+        "conferenceId": "3"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "76",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "16-13"
+        },
+        {
+         "type": "home",
+         "summary": "11-6"
+        },
+        {
+         "type": "road",
+         "summary": "5-6"
+        },
+        {
+         "type": "vsconf",
+         "summary": "8-8"
+        }
+       ],
+       "team": {
+        "id": "2184",
+        "abbreviation": "DUQ",
+        "displayName": "Duquesne Dukes",
+        "conferenceId": "3"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401820770",
+   "name": "Louisville Cardinals at Clemson Tigers",
+   "shortName": "LOU @ CLEM",
+   "date": "2026-02-28T19:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "80",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "21-8"
+        },
+        {
+         "type": "home",
+         "summary": "12-3"
+        },
+        {
+         "type": "road",
+         "summary": "6-4"
+        },
+        {
+         "type": "vsconf",
+         "summary": "11-5"
+        }
+       ],
+       "team": {
+        "id": "228",
+        "abbreviation": "CLEM",
+        "displayName": "Clemson Tigers",
+        "conferenceId": "2"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "75",
+       "curatedRank": {
+        "current": 24
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "20-9"
+        },
+        {
+         "type": "home",
+         "summary": "14-2"
+        },
+        {
+         "type": "road",
+         "summary": "3-7"
+        },
+        {
+         "type": "vsconf",
+         "summary": "9-7"
+        }
+       ],
+       "team": {
+        "id": "97",
+        "abbreviation": "LOU",
+        "displayName": "Louisville Cardinals",
+        "conferenceId": "2"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

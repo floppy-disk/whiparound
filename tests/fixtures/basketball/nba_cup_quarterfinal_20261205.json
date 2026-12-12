@@ -1,0 +1,171 @@
+{
+ "_source": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261205",
+ "_fetched": "2026-12-12",
+ "_trimmed": "fields the parser reads only",
+ "events": [
+  {
+   "id": "401909452",
+   "name": "Boston Celtics at Detroit Pistons",
+   "shortName": "BOS @ DET",
+   "date": "2026-12-06T00:30Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 720.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [
+      {
+       "headline": "NBA Cup - Quarterfinals"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "103",
+       "records": [
+        {
+         "type": "total",
+         "summary": "14-8"
+        },
+        {
+         "type": "home",
+         "summary": "6-5"
+        },
+        {
+         "type": "road",
+         "summary": "8-3"
+        }
+       ],
+       "team": {
+        "id": "8",
+        "abbreviation": "DET",
+        "displayName": "Detroit Pistons"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "117",
+       "records": [
+        {
+         "type": "total",
+         "summary": "15-8"
+        },
+        {
+         "type": "home",
+         "summary": "7-2"
+        },
+        {
+         "type": "road",
+         "summary": "8-6"
+        }
+       ],
+       "team": {
+        "id": "2",
+        "abbreviation": "BOS",
+        "displayName": "Boston Celtics"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401909453",
+   "name": "Memphis Grizzlies at Portland Trail Blazers",
+   "shortName": "MEM @ POR",
+   "date": "2026-12-06T03:00Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 720.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [
+      {
+       "headline": "NBA Cup - Quarterfinals"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "88",
+       "records": [
+        {
+         "type": "total",
+         "summary": "15-8"
+        },
+        {
+         "type": "home",
+         "summary": "7-4"
+        },
+        {
+         "type": "road",
+         "summary": "8-4"
+        }
+       ],
+       "team": {
+        "id": "22",
+        "abbreviation": "POR",
+        "displayName": "Portland Trail Blazers"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "102",
+       "records": [
+        {
+         "type": "total",
+         "summary": "16-8"
+        },
+        {
+         "type": "home",
+         "summary": "5-5"
+        },
+        {
+         "type": "road",
+         "summary": "11-3"
+        }
+       ],
+       "team": {
+        "id": "29",
+        "abbreviation": "MEM",
+        "displayName": "Memphis Grizzlies"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,976 @@
+{
+ "_source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400",
+ "_fetched": "2026-12-12",
+ "_trimmed": "fields the parser reads only",
+ "events": [
+  {
+   "id": "401906856",
+   "name": "Tennessee Volunteers at Purdue Boilermakers",
+   "shortName": "TENN @ PUR",
+   "date": "2026-12-12T01:00Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 182.0,
+    "period": 2,
+    "type": {
+     "id": "2",
+     "name": "STATUS_IN_PROGRESS",
+     "state": "in"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "87",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "5-6"
+        },
+        {
+         "type": "home",
+         "summary": "4-2"
+        },
+        {
+         "type": "road",
+         "summary": "1-1"
+        },
+        {
+         "type": "vsconf",
+         "summary": "1-1"
+        }
+       ],
+       "team": {
+        "id": "2509",
+        "abbreviation": "PUR",
+        "displayName": "Purdue Boilermakers",
+        "conferenceId": "7"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "57",
+       "curatedRank": {
+        "current": 17
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-2"
+        },
+        {
+         "type": "home",
+         "summary": "6-0"
+        },
+        {
+         "type": "road",
+         "summary": "0-0"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "2633",
+        "abbreviation": "TENN",
+        "displayName": "Tennessee Volunteers",
+        "conferenceId": "23"
+       }
+      }
+     ],
+     "situation": {
+      "lastPlay": {
+       "id": "401906856122846387",
+       "type": {
+        "text": "JumpShot"
+       },
+       "probability": {
+        "tiePercentage": 0.0,
+        "homeWinPercentage": 0.999,
+        "awayWinPercentage": 0.0010000000000000009
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401924923",
+   "name": "Wyoming Cowboys at Colorado State Rams",
+   "shortName": "WYO @ CSU",
+   "date": "2026-12-12T01:00Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 63.0,
+    "period": 2,
+    "type": {
+     "id": "2",
+     "name": "STATUS_IN_PROGRESS",
+     "state": "in"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "67",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "7-4"
+        },
+        {
+         "type": "home",
+         "summary": "6-1"
+        },
+        {
+         "type": "road",
+         "summary": "0-1"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "36",
+        "abbreviation": "CSU",
+        "displayName": "Colorado State Rams",
+        "conferenceId": "21"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "67",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-2"
+        },
+        {
+         "type": "home",
+         "summary": "6-0"
+        },
+        {
+         "type": "road",
+         "summary": "1-1"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "2751",
+        "abbreviation": "WYO",
+        "displayName": "Wyoming Cowboys",
+        "conferenceId": "44"
+       }
+      }
+     ],
+     "situation": {
+      "lastPlay": {
+       "id": "401924923122846390",
+       "type": {
+        "text": "Substitution"
+       },
+       "probability": {
+        "tiePercentage": 0.0,
+        "homeWinPercentage": 0.563,
+        "awayWinPercentage": 0.43700000000000006
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401911402",
+   "name": "Grand Canyon Lopes at Memphis Tigers",
+   "shortName": "GCU @ MEM",
+   "date": "2026-12-12T01:00Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 219.0,
+    "period": 2,
+    "type": {
+     "id": "2",
+     "name": "STATUS_IN_PROGRESS",
+     "state": "in"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "60",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "7-3"
+        },
+        {
+         "type": "home",
+         "summary": "4-0"
+        },
+        {
+         "type": "road",
+         "summary": "0-2"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "235",
+        "abbreviation": "MEM",
+        "displayName": "Memphis Tigers",
+        "conferenceId": "62"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "64",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "9-1"
+        },
+        {
+         "type": "home",
+         "summary": "7-0"
+        },
+        {
+         "type": "road",
+         "summary": "0-1"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "2253",
+        "abbreviation": "GCU",
+        "displayName": "Grand Canyon Lopes",
+        "conferenceId": "44"
+       }
+      }
+     ],
+     "situation": {
+      "lastPlay": {
+       "id": "401911402122846368",
+       "type": {
+        "text": "OfficialTVTimeOut"
+       },
+       "probability": {
+        "tiePercentage": 0.0,
+        "homeWinPercentage": 0.317,
+        "awayWinPercentage": 0.683
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401909803",
+   "name": "Wichita State Shockers at Kansas State Wildcats",
+   "shortName": "WICH VS KSU",
+   "date": "2026-12-12T01:30Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 623.0,
+    "period": 2,
+    "type": {
+     "id": "2",
+     "name": "STATUS_IN_PROGRESS",
+     "state": "in"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "Wildcat Classic"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "58",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "4-6"
+        },
+        {
+         "type": "home",
+         "summary": "4-2"
+        },
+        {
+         "type": "road",
+         "summary": "0-1"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "2306",
+        "abbreviation": "KSU",
+        "displayName": "Kansas State Wildcats",
+        "conferenceId": "8"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "50",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "9-1"
+        },
+        {
+         "type": "home",
+         "summary": "7-0"
+        },
+        {
+         "type": "road",
+         "summary": "2-0"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "2724",
+        "abbreviation": "WICH",
+        "displayName": "Wichita State Shockers",
+        "conferenceId": "62"
+       }
+      }
+     ],
+     "tournamentId": 68,
+     "situation": {
+      "lastPlay": {
+       "id": "401909803122846386",
+       "type": {
+        "text": "Substitution"
+       },
+       "probability": {
+        "tiePercentage": 0.0,
+        "homeWinPercentage": 0.706,
+        "awayWinPercentage": 0.29400000000000004
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401925016",
+   "name": "Lamar Cardinals at Oregon State Beavers",
+   "shortName": "LAM @ ORST",
+   "date": "2026-12-12T02:30Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 587.0,
+    "period": 1,
+    "type": {
+     "id": "2",
+     "name": "STATUS_IN_PROGRESS",
+     "state": "in"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "27",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "10-0"
+        },
+        {
+         "type": "home",
+         "summary": "7-0"
+        },
+        {
+         "type": "road",
+         "summary": "0-0"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "204",
+        "abbreviation": "ORST",
+        "displayName": "Oregon State Beavers",
+        "conferenceId": "21"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "21",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "6-4"
+        },
+        {
+         "type": "home",
+         "summary": "4-1"
+        },
+        {
+         "type": "road",
+         "summary": "1-2"
+        },
+        {
+         "type": "vsconf",
+         "summary": "1-1"
+        }
+       ],
+       "team": {
+        "id": "2320",
+        "abbreviation": "LAM",
+        "displayName": "Lamar Cardinals",
+        "conferenceId": "25"
+       }
+      }
+     ],
+     "situation": {
+      "lastPlay": {
+       "id": "401925016122846346",
+       "type": {
+        "text": "LayUpShot"
+       },
+       "probability": {
+        "tiePercentage": 0.0,
+        "homeWinPercentage": 0.914,
+        "awayWinPercentage": 0.08599999999999997
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401917566",
+   "name": "Prairie View A&M Panthers at San Diego Toreros",
+   "shortName": "PV @ USD",
+   "date": "2026-12-12T02:30Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 458.0,
+    "period": 1,
+    "type": {
+     "id": "2",
+     "name": "STATUS_IN_PROGRESS",
+     "state": "in"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "26",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-3"
+        },
+        {
+         "type": "home",
+         "summary": "6-1"
+        },
+        {
+         "type": "road",
+         "summary": "0-2"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "301",
+        "abbreviation": "USD",
+        "displayName": "San Diego Toreros",
+        "conferenceId": "29"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "17",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "3-7"
+        },
+        {
+         "type": "home",
+         "summary": "3-0"
+        },
+        {
+         "type": "road",
+         "summary": "0-7"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "2504",
+        "abbreviation": "PV",
+        "displayName": "Prairie View A&M Panthers",
+        "conferenceId": "26"
+       }
+      }
+     ],
+     "situation": {
+      "lastPlay": {
+       "id": "401917566122846347",
+       "type": {
+        "text": "JumpShot"
+       },
+       "probability": {
+        "tiePercentage": 0.0,
+        "homeWinPercentage": 0.955,
+        "awayWinPercentage": 0.04500000000000004
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401927372",
+   "name": "Brescia Bearcats at Evansville Purple Aces",
+   "shortName": "BRES @ EVAN",
+   "date": "2026-12-11T17:00Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "105",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "7-4"
+        },
+        {
+         "type": "home",
+         "summary": "6-1"
+        },
+        {
+         "type": "road",
+         "summary": "1-3"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "339",
+        "abbreviation": "EVAN",
+        "displayName": "Evansville Purple Aces",
+        "conferenceId": "18"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "62",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [],
+       "team": {
+        "id": "2855",
+        "abbreviation": "BRES",
+        "displayName": "Brescia Bearcats"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401926231",
+   "name": "Denver Pioneers at UTSA Roadrunners",
+   "shortName": "DEN @ UTSA",
+   "date": "2026-12-11T17:00Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "73",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "4-7"
+        },
+        {
+         "type": "home",
+         "summary": "3-3"
+        },
+        {
+         "type": "road",
+         "summary": "1-4"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "2636",
+        "abbreviation": "UTSA",
+        "displayName": "UTSA Roadrunners",
+        "conferenceId": "62"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "81",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "4-8"
+        },
+        {
+         "type": "home",
+         "summary": "1-1"
+        },
+        {
+         "type": "road",
+         "summary": "3-6"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "2172",
+        "abbreviation": "DEN",
+        "displayName": "Denver Pioneers",
+        "conferenceId": "29"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401929375",
+   "name": "Cumberland Phoenix at North Alabama Lions",
+   "shortName": "CMBL @ UNA",
+   "date": "2026-12-12T00:00Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "118",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "6-5"
+        },
+        {
+         "type": "home",
+         "summary": "5-1"
+        },
+        {
+         "type": "road",
+         "summary": "1-4"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "2453",
+        "abbreviation": "UNA",
+        "displayName": "North Alabama Lions",
+        "conferenceId": "30"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "71",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [],
+       "team": {
+        "id": "2161",
+        "abbreviation": "CMBL",
+        "displayName": "Cumberland Phoenix"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401926798",
+   "name": "Kentucky Christian Knights at Liberty Flames",
+   "shortName": "KCU @ LIB",
+   "date": "2026-12-12T00:00Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "118",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "7-4"
+        },
+        {
+         "type": "home",
+         "summary": "4-0"
+        },
+        {
+         "type": "road",
+         "summary": "0-1"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "2335",
+        "abbreviation": "LIB",
+        "displayName": "Liberty Flames",
+        "conferenceId": "11"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "47",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [],
+       "team": {
+        "id": "3077",
+        "abbreviation": "KCU",
+        "displayName": "Kentucky Christian Knights"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

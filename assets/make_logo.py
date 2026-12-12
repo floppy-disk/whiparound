@@ -1,5 +1,5 @@
-"""Generate the channel logo (512x512): assets/logo.png (NCAAF) or, with --sport nhl, assets/logo-nhl.png.
-Run: .venv/bin/python assets/make_logo.py [--sport ncaaf|nhl]"""
+"""Generate the channel logo (512x512): assets/logo.png (NCAAF) or, with --sport nhl|nba|ncaam|ncaaw, assets/logo-<sport>.png.
+Run: .venv/bin/python assets/make_logo.py [--sport ncaaf|nhl|nba|ncaam|ncaaw]"""
 import argparse
 from pathlib import Path
 

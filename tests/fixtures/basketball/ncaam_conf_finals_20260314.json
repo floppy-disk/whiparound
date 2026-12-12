@@ -1,0 +1,1690 @@
+{
+ "_source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates=20260314",
+ "_fetched": "2026-12-12",
+ "_trimmed": "fields the parser reads only",
+ "events": [
+  {
+   "id": "401851183",
+   "name": "Virginia Cavaliers at Duke Blue Devils",
+   "shortName": "UVA VS DUKE",
+   "date": "2026-03-15T00:40Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "T. Rowe Price ACC Tournament - Final"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "74",
+       "curatedRank": {
+        "current": 1
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "32-2"
+        },
+        {
+         "type": "home",
+         "summary": "15-0"
+        },
+        {
+         "type": "road",
+         "summary": "10-1"
+        },
+        {
+         "type": "vsconf",
+         "summary": "17-1"
+        }
+       ],
+       "team": {
+        "id": "150",
+        "abbreviation": "DUKE",
+        "displayName": "Duke Blue Devils",
+        "conferenceId": "2"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "70",
+       "curatedRank": {
+        "current": 10
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "29-5"
+        },
+        {
+         "type": "home",
+         "summary": "16-1"
+        },
+        {
+         "type": "road",
+         "summary": "8-2"
+        },
+        {
+         "type": "vsconf",
+         "summary": "15-3"
+        }
+       ],
+       "team": {
+        "id": "258",
+        "abbreviation": "UVA",
+        "displayName": "Virginia Cavaliers",
+        "conferenceId": "2"
+       }
+      }
+     ],
+     "tournamentId": 3
+    }
+   ]
+  },
+  {
+   "id": "401851306",
+   "name": "Houston Cougars at Arizona Wildcats",
+   "shortName": "HOU VS ARIZ",
+   "date": "2026-03-14T22:10Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "Phillips 66 Big 12 Tournament - Final"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "79",
+       "curatedRank": {
+        "current": 2
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "32-2"
+        },
+        {
+         "type": "home",
+         "summary": "16-1"
+        },
+        {
+         "type": "road",
+         "summary": "9-1"
+        },
+        {
+         "type": "vsconf",
+         "summary": "16-2"
+        }
+       ],
+       "team": {
+        "id": "12",
+        "abbreviation": "ARIZ",
+        "displayName": "Arizona Wildcats",
+        "conferenceId": "8"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "74",
+       "curatedRank": {
+        "current": 5
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "28-6"
+        },
+        {
+         "type": "home",
+         "summary": "15-1"
+        },
+        {
+         "type": "road",
+         "summary": "6-3"
+        },
+        {
+         "type": "vsconf",
+         "summary": "14-4"
+        }
+       ],
+       "team": {
+        "id": "248",
+        "abbreviation": "HOU",
+        "displayName": "Houston Cougars",
+        "conferenceId": "8"
+       }
+      }
+     ],
+     "tournamentId": 5
+    }
+   ]
+  },
+  {
+   "id": "401851317",
+   "name": "UConn Huskies at St. John's Red Storm",
+   "shortName": "CONN @ SJU",
+   "date": "2026-03-14T22:30Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": false,
+     "notes": [
+      {
+       "headline": "Big East Tournament - Final"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "72",
+       "curatedRank": {
+        "current": 13
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "28-6"
+        },
+        {
+         "type": "home",
+         "summary": "18-2"
+        },
+        {
+         "type": "road",
+         "summary": "9-1"
+        },
+        {
+         "type": "vsconf",
+         "summary": "18-2"
+        }
+       ],
+       "team": {
+        "id": "2599",
+        "abbreviation": "SJU",
+        "displayName": "St. John's Red Storm",
+        "conferenceId": "4"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "52",
+       "curatedRank": {
+        "current": 6
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "29-5"
+        },
+        {
+         "type": "home",
+         "summary": "15-2"
+        },
+        {
+         "type": "road",
+         "summary": "9-3"
+        },
+        {
+         "type": "vsconf",
+         "summary": "17-3"
+        }
+       ],
+       "team": {
+        "id": "41",
+        "abbreviation": "CONN",
+        "displayName": "UConn Huskies",
+        "conferenceId": "4"
+       }
+      }
+     ],
+     "tournamentId": 6
+    }
+   ]
+  },
+  {
+   "id": "401851206",
+   "name": "Vermont Catamounts at UMBC Retrievers",
+   "shortName": "UVM @ UMBC",
+   "date": "2026-03-14T15:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": false,
+     "notes": [
+      {
+       "headline": "America East Playoffs - Final"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "74",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "24-8"
+        },
+        {
+         "type": "home",
+         "summary": "15-2"
+        },
+        {
+         "type": "road",
+         "summary": "9-6"
+        },
+        {
+         "type": "vsconf",
+         "summary": "14-2"
+        }
+       ],
+       "team": {
+        "id": "2378",
+        "abbreviation": "UMBC",
+        "displayName": "UMBC Retrievers",
+        "conferenceId": "1"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "59",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "22-12"
+        },
+        {
+         "type": "home",
+         "summary": "13-3"
+        },
+        {
+         "type": "road",
+         "summary": "8-7"
+        },
+        {
+         "type": "vsconf",
+         "summary": "12-4"
+        }
+       ],
+       "team": {
+        "id": "261",
+        "abbreviation": "UVM",
+        "displayName": "Vermont Catamounts",
+        "conferenceId": "1"
+       }
+      }
+     ],
+     "tournamentId": 1
+    }
+   ]
+  },
+  {
+   "id": "401851477",
+   "name": "North Carolina Central Eagles at Howard Bison",
+   "shortName": "NCCU VS HOW",
+   "date": "2026-03-14T17:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "MEAC Tournament - Final"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "70",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "23-10"
+        },
+        {
+         "type": "home",
+         "summary": "11-4"
+        },
+        {
+         "type": "road",
+         "summary": "7-6"
+        },
+        {
+         "type": "vsconf",
+         "summary": "11-3"
+        }
+       ],
+       "team": {
+        "id": "47",
+        "abbreviation": "HOW",
+        "displayName": "Howard Bison",
+        "conferenceId": "16"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "63",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "14-18"
+        },
+        {
+         "type": "home",
+         "summary": "8-5"
+        },
+        {
+         "type": "road",
+         "summary": "4-12"
+        },
+        {
+         "type": "vsconf",
+         "summary": "8-6"
+        }
+       ],
+       "team": {
+        "id": "2428",
+        "abbreviation": "NCCU",
+        "displayName": "North Carolina Central Eagles",
+        "conferenceId": "16"
+       }
+      }
+     ],
+     "tournamentId": 18
+    }
+   ]
+  },
+  {
+   "id": "401851505",
+   "name": "San Diego State Aztecs at Utah State Aggies",
+   "shortName": "SDSU VS USU",
+   "date": "2026-03-14T22:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "Mountain West Championship - Final"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "73",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "28-6"
+        },
+        {
+         "type": "home",
+         "summary": "14-1"
+        },
+        {
+         "type": "road",
+         "summary": "7-5"
+        },
+        {
+         "type": "vsconf",
+         "summary": "15-5"
+        }
+       ],
+       "team": {
+        "id": "328",
+        "abbreviation": "USU",
+        "displayName": "Utah State Aggies",
+        "conferenceId": "44"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "62",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "22-11"
+        },
+        {
+         "type": "home",
+         "summary": "14-2"
+        },
+        {
+         "type": "road",
+         "summary": "5-5"
+        },
+        {
+         "type": "vsconf",
+         "summary": "14-6"
+        }
+       ],
+       "team": {
+        "id": "21",
+        "abbreviation": "SDSU",
+        "displayName": "San Diego State Aztecs",
+        "conferenceId": "44"
+       }
+      }
+     ],
+     "tournamentId": 20
+    }
+   ]
+  },
+  {
+   "id": "401851726",
+   "name": "Prairie View A&M Panthers at Southern Jaguars",
+   "shortName": "PV VS SOU",
+   "date": "2026-03-14T23:30Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "SWAC Tournament - Final"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "66",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "17-17"
+        },
+        {
+         "type": "home",
+         "summary": "8-4"
+        },
+        {
+         "type": "road",
+         "summary": "7-12"
+        },
+        {
+         "type": "vsconf",
+         "summary": "11-7"
+        }
+       ],
+       "team": {
+        "id": "2582",
+        "abbreviation": "SOU",
+        "displayName": "Southern Jaguars",
+        "conferenceId": "26"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "72",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "18-17"
+        },
+        {
+         "type": "home",
+         "summary": "10-3"
+        },
+        {
+         "type": "road",
+         "summary": "3-13"
+        },
+        {
+         "type": "vsconf",
+         "summary": "9-9"
+        }
+       ],
+       "team": {
+        "id": "2504",
+        "abbreviation": "PV",
+        "displayName": "Prairie View A&M Panthers",
+        "conferenceId": "26"
+       }
+      }
+     ],
+     "tournamentId": 30
+    }
+   ]
+  },
+  {
+   "id": "401858192",
+   "name": "Toledo Rockets at Akron Zips",
+   "shortName": "TOL VS AKR",
+   "date": "2026-03-15T00:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "MAC Championship - Final"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "79",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "29-5"
+        },
+        {
+         "type": "home",
+         "summary": "15-0"
+        },
+        {
+         "type": "road",
+         "summary": "9-3"
+        },
+        {
+         "type": "vsconf",
+         "summary": "17-1"
+        }
+       ],
+       "team": {
+        "id": "2006",
+        "abbreviation": "AKR",
+        "displayName": "Akron Zips",
+        "conferenceId": "14"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "76",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "19-15"
+        },
+        {
+         "type": "home",
+         "summary": "11-4"
+        },
+        {
+         "type": "road",
+         "summary": "5-9"
+        },
+        {
+         "type": "vsconf",
+         "summary": "11-7"
+        }
+       ],
+       "team": {
+        "id": "2649",
+        "abbreviation": "TOL",
+        "displayName": "Toledo Rockets",
+        "conferenceId": "14"
+       }
+      }
+     ],
+     "tournamentId": 17
+    }
+   ]
+  },
+  {
+   "id": "401851415",
+   "name": "Kennesaw State Owls at Louisiana Tech Bulldogs",
+   "shortName": "KENN VS LT",
+   "date": "2026-03-15T00:30Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "CUSA Championship - Final"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "60",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "20-14"
+        },
+        {
+         "type": "home",
+         "summary": "14-3"
+        },
+        {
+         "type": "road",
+         "summary": "4-10"
+        },
+        {
+         "type": "vsconf",
+         "summary": "11-9"
+        }
+       ],
+       "team": {
+        "id": "2348",
+        "abbreviation": "LT",
+        "displayName": "Louisiana Tech Bulldogs",
+        "conferenceId": "11"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "71",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "21-13"
+        },
+        {
+         "type": "home",
+         "summary": "13-3"
+        },
+        {
+         "type": "road",
+         "summary": "4-8"
+        },
+        {
+         "type": "vsconf",
+         "summary": "10-10"
+        }
+       ],
+       "team": {
+        "id": "338",
+        "abbreviation": "KENN",
+        "displayName": "Kennesaw State Owls",
+        "conferenceId": "11"
+       }
+      }
+     ],
+     "tournamentId": 13
+    }
+   ]
+  },
+  {
+   "id": "401851398",
+   "name": "Hawai'i Rainbow Warriors at UC Irvine Anteaters",
+   "shortName": "HAW VS UCI",
+   "date": "2026-03-15T02:05Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "Big West Championship - Final"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "64",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "23-11"
+        },
+        {
+         "type": "home",
+         "summary": "12-4"
+        },
+        {
+         "type": "road",
+         "summary": "7-5"
+        },
+        {
+         "type": "vsconf",
+         "summary": "15-5"
+        }
+       ],
+       "team": {
+        "id": "300",
+        "abbreviation": "UCI",
+        "displayName": "UC Irvine Anteaters",
+        "conferenceId": "9"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "71",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "24-8"
+        },
+        {
+         "type": "home",
+         "summary": "16-3"
+        },
+        {
+         "type": "road",
+         "summary": "6-5"
+        },
+        {
+         "type": "vsconf",
+         "summary": "14-6"
+        }
+       ],
+       "team": {
+        "id": "62",
+        "abbreviation": "HAW",
+        "displayName": "Hawai'i Rainbow Warriors",
+        "conferenceId": "9"
+       }
+      }
+     ],
+     "tournamentId": 10
+    }
+   ]
+  },
+  {
+   "id": "401851739",
+   "name": "California Baptist Lancers at Utah Valley Wolverines",
+   "shortName": "CBU VS UVU",
+   "date": "2026-03-15T03:59Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "WAC Tournament - Final"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "61",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "25-8"
+        },
+        {
+         "type": "home",
+         "summary": "15-0"
+        },
+        {
+         "type": "road",
+         "summary": "6-7"
+        },
+        {
+         "type": "vsconf",
+         "summary": "14-4"
+        }
+       ],
+       "team": {
+        "id": "3084",
+        "abbreviation": "UVU",
+        "displayName": "Utah Valley Wolverines",
+        "conferenceId": "30"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "63",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "25-8"
+        },
+        {
+         "type": "home",
+         "summary": "15-0"
+        },
+        {
+         "type": "road",
+         "summary": "7-8"
+        },
+        {
+         "type": "vsconf",
+         "summary": "13-5"
+        }
+       ],
+       "team": {
+        "id": "2856",
+        "abbreviation": "CBU",
+        "displayName": "California Baptist Lancers",
+        "conferenceId": "30"
+       }
+      }
+     ],
+     "tournamentId": 34
+    }
+   ]
+  },
+  {
+   "id": "401851384",
+   "name": "Wisconsin Badgers at Michigan Wolverines",
+   "shortName": "WIS VS MICH",
+   "date": "2026-03-14T17:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "Big Ten Tournament - Semifinal"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "68",
+       "curatedRank": {
+        "current": 3
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "31-2"
+        },
+        {
+         "type": "home",
+         "summary": "14-1"
+        },
+        {
+         "type": "road",
+         "summary": "11-0"
+        },
+        {
+         "type": "vsconf",
+         "summary": "19-1"
+        }
+       ],
+       "team": {
+        "id": "130",
+        "abbreviation": "MICH",
+        "displayName": "Michigan Wolverines",
+        "conferenceId": "7"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "65",
+       "curatedRank": {
+        "current": 23
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "24-10"
+        },
+        {
+         "type": "home",
+         "summary": "15-2"
+        },
+        {
+         "type": "road",
+         "summary": "6-5"
+        },
+        {
+         "type": "vsconf",
+         "summary": "14-6"
+        }
+       ],
+       "team": {
+        "id": "275",
+        "abbreviation": "WIS",
+        "displayName": "Wisconsin Badgers",
+        "conferenceId": "7"
+       }
+      }
+     ],
+     "tournamentId": 9
+    }
+   ]
+  },
+  {
+   "id": "401851569",
+   "name": "Vanderbilt Commodores at Florida Gators",
+   "shortName": "VAN VS FLA",
+   "date": "2026-03-14T17:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "SEC Tournament - Semifinal"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "74",
+       "curatedRank": {
+        "current": 4
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "26-7"
+        },
+        {
+         "type": "home",
+         "summary": "14-1"
+        },
+        {
+         "type": "road",
+         "summary": "8-2"
+        },
+        {
+         "type": "vsconf",
+         "summary": "16-2"
+        }
+       ],
+       "team": {
+        "id": "57",
+        "abbreviation": "FLA",
+        "displayName": "Florida Gators",
+        "conferenceId": "23"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "91",
+       "curatedRank": {
+        "current": 22
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "26-7"
+        },
+        {
+         "type": "home",
+         "summary": "13-3"
+        },
+        {
+         "type": "road",
+         "summary": "8-4"
+        },
+        {
+         "type": "vsconf",
+         "summary": "11-7"
+        }
+       ],
+       "team": {
+        "id": "238",
+        "abbreviation": "VAN",
+        "displayName": "Vanderbilt Commodores",
+        "conferenceId": "23"
+       }
+      }
+     ],
+     "tournamentId": 27
+    }
+   ]
+  },
+  {
+   "id": "401851570",
+   "name": "Ole Miss Rebels at Arkansas Razorbacks",
+   "shortName": "MISS VS ARK",
+   "date": "2026-03-14T19:30Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 3,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "SEC Tournament - Semifinal"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "93",
+       "curatedRank": {
+        "current": 17
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "25-8"
+        },
+        {
+         "type": "home",
+         "summary": "17-1"
+        },
+        {
+         "type": "road",
+         "summary": "5-5"
+        },
+        {
+         "type": "vsconf",
+         "summary": "13-5"
+        }
+       ],
+       "team": {
+        "id": "8",
+        "abbreviation": "ARK",
+        "displayName": "Arkansas Razorbacks",
+        "conferenceId": "23"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "90",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "15-20"
+        },
+        {
+         "type": "home",
+         "summary": "7-9"
+        },
+        {
+         "type": "road",
+         "summary": "3-7"
+        },
+        {
+         "type": "vsconf",
+         "summary": "4-14"
+        }
+       ],
+       "team": {
+        "id": "145",
+        "abbreviation": "MISS",
+        "displayName": "Ole Miss Rebels",
+        "conferenceId": "23"
+       }
+      }
+     ],
+     "tournamentId": 27
+    }
+   ]
+  },
+  {
+   "id": "401851386",
+   "name": "Purdue Boilermakers at UCLA Bruins",
+   "shortName": "PUR VS UCLA",
+   "date": "2026-03-14T19:30Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "Big Ten Tournament - Semifinal"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "66",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "23-11"
+        },
+        {
+         "type": "home",
+         "summary": "17-1"
+        },
+        {
+         "type": "road",
+         "summary": "4-6"
+        },
+        {
+         "type": "vsconf",
+         "summary": "13-7"
+        }
+       ],
+       "team": {
+        "id": "26",
+        "abbreviation": "UCLA",
+        "displayName": "UCLA Bruins",
+        "conferenceId": "7"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "73",
+       "curatedRank": {
+        "current": 18
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "26-8"
+        },
+        {
+         "type": "home",
+         "summary": "12-5"
+        },
+        {
+         "type": "road",
+         "summary": "8-3"
+        },
+        {
+         "type": "vsconf",
+         "summary": "13-7"
+        }
+       ],
+       "team": {
+        "id": "2509",
+        "abbreviation": "PUR",
+        "displayName": "Purdue Boilermakers",
+        "conferenceId": "7"
+       }
+      }
+     ],
+     "tournamentId": 9
+    }
+   ]
+  },
+  {
+   "id": "401851435",
+   "name": "Cornell Big Red at Yale Bulldogs",
+   "shortName": "COR VS YALE",
+   "date": "2026-03-14T15:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "Ivy League Tournament pres. by TIAA - Semifinal"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "88",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "24-5"
+        },
+        {
+         "type": "home",
+         "summary": "10-2"
+        },
+        {
+         "type": "road",
+         "summary": "9-3"
+        },
+        {
+         "type": "vsconf",
+         "summary": "11-3"
+        }
+       ],
+       "team": {
+        "id": "43",
+        "abbreviation": "YALE",
+        "displayName": "Yale Bulldogs",
+        "conferenceId": "12"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "76",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "15-13"
+        },
+        {
+         "type": "home",
+         "summary": "7-4"
+        },
+        {
+         "type": "road",
+         "summary": "8-8"
+        },
+        {
+         "type": "vsconf",
+         "summary": "8-6"
+        }
+       ],
+       "team": {
+        "id": "172",
+        "abbreviation": "COR",
+        "displayName": "Cornell Big Red",
+        "conferenceId": "12"
+       }
+      }
+     ],
+     "tournamentId": 41
+    }
+   ]
+  },
+  {
+   "id": "401851275",
+   "name": "Dayton Flyers at Saint Louis Billikens",
+   "shortName": "DAY VS SLU",
+   "date": "2026-03-14T17:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "Atlantic 10 Championship - Semifinal"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "69",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "28-5"
+        },
+        {
+         "type": "home",
+         "summary": "19-0"
+        },
+        {
+         "type": "road",
+         "summary": "7-3"
+        },
+        {
+         "type": "vsconf",
+         "summary": "15-3"
+        }
+       ],
+       "team": {
+        "id": "139",
+        "abbreviation": "SLU",
+        "displayName": "Saint Louis Billikens",
+        "conferenceId": "3"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "70",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "23-10"
+        },
+        {
+         "type": "home",
+         "summary": "14-3"
+        },
+        {
+         "type": "road",
+         "summary": "6-5"
+        },
+        {
+         "type": "vsconf",
+         "summary": "12-6"
+        }
+       ],
+       "team": {
+        "id": "2168",
+        "abbreviation": "DAY",
+        "displayName": "Dayton Flyers",
+        "conferenceId": "3"
+       }
+      }
+     ],
+     "tournamentId": 2
+    }
+   ]
+  }
+ ]
+}

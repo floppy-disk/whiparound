@@ -239,11 +239,12 @@ END_PLAYS = {"End Period", "End of Half", "End of Game"}
 
 
 def is_break_signal(prev: Game | None, cur: Game, end_plays: frozenset | set = END_PLAYS,
-                    stop_resumed: bool = False) -> str | None:
+                    stop_resumed: bool = False, score_signal: bool = True) -> str | None:
     """`stop_resumed`: the game has resumed play while ESPN's status still says the scheduled stop, so the status is not a
-    signal (every other one still is)."""
+    signal (every other one still is). `score_signal=False` (basketball: a basket is not followed by an ad) leaves a score
+    change out; the period change, halftime, timeouts and the end plays still count."""
     if prev is not None:
-        if (prev.home.score, prev.away.score) != (cur.home.score, cur.away.score):
+        if score_signal and (prev.home.score, prev.away.score) != (cur.home.score, cur.away.score):
             return "score"
         if prev.period != cur.period:
             return "period_end"

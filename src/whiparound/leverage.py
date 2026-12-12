@@ -67,6 +67,9 @@ class Params:
     # never shielded: it stays in its own tier. Among shielded games, tiers then leverage as usual.
     shield_period: int = 4
     shield_margin: int = 8            # "close" = within one score, as the lock-in rule counts it
+    # Basketball: the shield also needs this few seconds left (or overtime). 0 = off: the period test alone, as football and
+    # hockey have it. A men's second half is 20 minutes; the shield is the last 5.
+    shield_late_s: float = 0.0
     # Upset alert: a ranked favourite trailing a much lower-ranked (or unranked) team from the second half on.
     upset_period: int = 3
     upset_rank_gap: int = 10
@@ -83,6 +86,9 @@ class Params:
     # CHANNEL_CHANGES=fewer: before this period a game in which a listed team plays is not decided by win probability alone.
     # 0 = off. Football's period 3 is the second half; hockey's is the third period.
     keep_listed_until_period: int = 0
+    # The period `keep_listed_until_period` takes under CHANNEL_CHANGES=fewer (changes.py): a per-sport value. 3 = football's
+    # second half and hockey's third period; men's college basketball's second half is period 2.
+    fewer_keep_period: int = 3
     # The two settings as written (see changes.py), for the `start` log line. "" = Params built directly, not through the
     # environment.
     channel_changes: str = ""
@@ -162,7 +168,8 @@ def late_close(g: Game, game_tier: int, p: Params, eligible: bool | None = None)
     if eligible is None:
         eligible = game_tier != p.rest_tier if p.team_weighting else not decided(g, p)
     return (eligible and g.state == "in" and not g.halftime and g.period >= p.shield_period
-            and g.margin <= p.shield_margin)
+            and g.margin <= p.shield_margin
+            and (p.shield_late_s <= 0 or g.overtime or seconds_remaining(g) <= p.shield_late_s))
 
 
 def progress(g: Game) -> float:
@@ -401,6 +408,7 @@ def score(g: Game, ch: Channel, listed: list[str], ranks: dict[str, int], p: Par
             "listed_conference_teams": conference_count(g, p),
             "home_conf": g.home.conference_id, "away_conf": g.away.conference_id,
             "home_record": g.home.record, "away_record": g.away.record,
+            **({"note": g.note} if g.note else {}),
         },
     )
 

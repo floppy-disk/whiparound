@@ -1,0 +1,319 @@
+{
+ "_source": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261202",
+ "_fetched": "2026-12-12",
+ "_trimmed": "fields the parser reads only",
+ "events": [
+  {
+   "id": "401910076",
+   "name": "Memphis Grizzlies at Detroit Pistons",
+   "shortName": "MEM @ DET",
+   "date": "2026-12-03T00:00Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 720.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "97",
+       "records": [
+        {
+         "type": "total",
+         "summary": "14-7"
+        },
+        {
+         "type": "home",
+         "summary": "6-4"
+        },
+        {
+         "type": "road",
+         "summary": "8-3"
+        }
+       ],
+       "team": {
+        "id": "8",
+        "abbreviation": "DET",
+        "displayName": "Detroit Pistons"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "89",
+       "records": [
+        {
+         "type": "total",
+         "summary": "15-8"
+        },
+        {
+         "type": "home",
+         "summary": "5-5"
+        },
+        {
+         "type": "road",
+         "summary": "10-3"
+        }
+       ],
+       "team": {
+        "id": "29",
+        "abbreviation": "MEM",
+        "displayName": "Memphis Grizzlies"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401910077",
+   "name": "Denver Nuggets at Philadelphia 76ers",
+   "shortName": "DEN @ PHI",
+   "date": "2026-12-03T00:00Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 720.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "119",
+       "records": [
+        {
+         "type": "total",
+         "summary": "18-5"
+        },
+        {
+         "type": "home",
+         "summary": "10-3"
+        },
+        {
+         "type": "road",
+         "summary": "8-2"
+        }
+       ],
+       "team": {
+        "id": "20",
+        "abbreviation": "PHI",
+        "displayName": "Philadelphia 76ers"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "103",
+       "records": [
+        {
+         "type": "total",
+         "summary": "11-9"
+        },
+        {
+         "type": "home",
+         "summary": "4-4"
+        },
+        {
+         "type": "road",
+         "summary": "7-5"
+        }
+       ],
+       "team": {
+        "id": "7",
+        "abbreviation": "DEN",
+        "displayName": "Denver Nuggets"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401910078",
+   "name": "Charlotte Hornets at Boston Celtics",
+   "shortName": "CHA @ BOS",
+   "date": "2026-12-03T00:30Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 720.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "105",
+       "records": [
+        {
+         "type": "total",
+         "summary": "14-8"
+        },
+        {
+         "type": "home",
+         "summary": "7-2"
+        },
+        {
+         "type": "road",
+         "summary": "7-6"
+        }
+       ],
+       "team": {
+        "id": "2",
+        "abbreviation": "BOS",
+        "displayName": "Boston Celtics"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "99",
+       "records": [
+        {
+         "type": "total",
+         "summary": "5-15"
+        },
+        {
+         "type": "home",
+         "summary": "4-7"
+        },
+        {
+         "type": "road",
+         "summary": "1-8"
+        }
+       ],
+       "team": {
+        "id": "30",
+        "abbreviation": "CHA",
+        "displayName": "Charlotte Hornets"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401910079",
+   "name": "Orlando Magic at Dallas Mavericks",
+   "shortName": "ORL @ DAL",
+   "date": "2026-12-03T01:00Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 720.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "96",
+       "records": [
+        {
+         "type": "total",
+         "summary": "12-9"
+        },
+        {
+         "type": "home",
+         "summary": "7-4"
+        },
+        {
+         "type": "road",
+         "summary": "5-5"
+        }
+       ],
+       "team": {
+        "id": "6",
+        "abbreviation": "DAL",
+        "displayName": "Dallas Mavericks"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "104",
+       "records": [
+        {
+         "type": "total",
+         "summary": "10-10"
+        },
+        {
+         "type": "home",
+         "summary": "1-6"
+        },
+        {
+         "type": "road",
+         "summary": "9-4"
+        }
+       ],
+       "team": {
+        "id": "19",
+        "abbreviation": "ORL",
+        "displayName": "Orlando Magic"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 # whiparound
 
-**whiparound: an auto-switching live sports channel for Dispatcharr (college football, NHL).**
+**whiparound: an auto-switching live sports channel for Dispatcharr (college football, NHL, NBA, men's and women's college basketball).**
 
 > **Disclaimer.** This is a third-party tool for Dispatcharr, used at your own risk. The Dispatcharr team does not review or
 > audit third-party projects and is not liable for them; verify what you run. This tool is not affiliated with or endorsed by
@@ -12,7 +12,7 @@ event channel (your listed teams first, then ranked or playoff-position teams, t
 at that game's streams. If someone is watching, it cuts the running stream in place, so the viewer's connection survives.
 There is no LLM anywhere: every decision is a printed formula, and every input is in the log.
 
-It runs as one small container per sport (NCAAF and NHL profiles, same image). **It does nothing unless the stack below is
+It runs as one small container per sport (NCAAF, NHL, NBA, NCAAM and NCAAW profiles, same image). **It does nothing unless the stack below is
 already in place** (in particular, Teamarr event channels for the games), so read the next section first.
 
 ## Before you start: what your stack must already have
@@ -25,8 +25,8 @@ already in place** (in particular, Teamarr event channels for the games), so rea
 | Runtime | `tzdata` | `America/New_York` for ESPN's Eastern dates | code |
 | Runtime | `ffmpeg` in the image (`apt-get install ffmpeg`) | break detector (`breaks.py`: `blackdetect`, `silencedetect`); slate stream (`slate.py`) | `Dockerfile` |
 | Service | **Dispatcharr**, built and measured against **0.32.0**; other versions are unverified | `POST /api/accounts/token/` (SimpleJWT login); `GET` and `PATCH /api/channels/channels/{id}/` (read the pick's event-channel streams; set the changer channel's `streams` list in order); `GET /proxy/ts/status/{uuid}` (is the channel running, who is watching); `POST /proxy/ts/change_stream/{uuid}` with body `{"stream_id": N}` (the in-place cut); `GET /proxy/ts/stream/{uuid}` (ffmpeg reads the changer's own output for break detection). The live proxy is **keyed by channel UUID, not id** | `dispatcharr.py`; measured on the author's instance, 2026-10-17 |
-| Service | **Teamarr**, tested against **v2.22.0** (the author's instance, October to November 2026); other versions unverified | `GET /api/v1/channels/managed` returning `{"channels": [...]}` or a bare list; rows need `event_id`, `league` (`college-football` or `nhl`), `dispatcharr_channel_id`, `tvg_id`, `channel_name` or `event_name`, `home_team`, `away_team`, `deleted_at`. **Assumption: Teamarr's `event_id` is ESPN's event id.** The whole docket join rests on it | `docket.py` |
-| Service | **ESPN public JSON**: undocumented, no key, no terms of service reviewed | `site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&dates=YYYYMMDD`; `.../college-football/rankings` (AP poll); `.../hockey/nhl/scoreboard?dates=YYYYMMDD` (one day per request; a date range answers HTTP 400); and a **second host**, `site.web.api.espn.com/apis/v2/sports/hockey/nhl/standings` (NHL playoff seeds and scoring rate). Win probability comes from `situation.lastPlay.probability` (college football only). Field by field: [docs/espn-fields.md](docs/espn-fields.md) | `espn.py`, `standings.py`, `sport.py` |
+| Service | **Teamarr**, tested against **v2.22.0** (the author's instance, October to November 2026); other versions unverified | `GET /api/v1/channels/managed` returning `{"channels": [...]}` or a bare list; rows need `event_id`, `league` (`college-football`, `nhl`, `nba`, `mens-college-basketball` or `womens-college-basketball`), `dispatcharr_channel_id`, `tvg_id`, `channel_name` or `event_name`, `home_team`, `away_team`, `deleted_at`. **Assumption: Teamarr's `event_id` is ESPN's event id.** The whole docket join rests on it | `docket.py` |
+| Service | **ESPN public JSON**: undocumented, no key, no terms of service reviewed | `site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&dates=YYYYMMDD`; `.../college-football/rankings` (AP poll); `.../hockey/nhl/scoreboard?dates=YYYYMMDD` (one day per request; a date range answers HTTP 400); and a **second host**, `site.web.api.espn.com/apis/v2/sports/hockey/nhl/standings` (NHL playoff seeds and scoring rate). Basketball: `.../basketball/nba/scoreboard`, `.../basketball/mens-college-basketball/scoreboard` and `.../womens-college-basketball/scoreboard` (`groups=50`, `limit=400` for the college ones), their `/rankings`, and the NBA standings on the second host. Win probability comes from `situation.lastPlay.probability` (college football and all three basketball sports; not hockey). Field by field: [docs/espn-fields.md](docs/espn-fields.md) | `espn.py`, `standings.py`, `sport.py` |
 | Service | Discord webhook (optional) | one `POST` per switch and per upset alert; an empty variable means silent | `discord.py` |
 | Your setup | Event channels per game already exist in Dispatcharr, created by Teamarr, with `league` set | the docket filter drops everything else | `docket.py` |
 | Your setup | A Dispatcharr user (admin) for the tool; `DRY_RUN=0` refuses to start without one | | `runner.py` `main()` |
@@ -38,9 +38,9 @@ Checklist before the first start:
 
 - [ ] Dispatcharr (built against 0.32.0; `change_stream` by UUID was measured there, other versions are untested) is reachable
       from the tool's container, and you have an admin user for the tool.
-- [ ] Teamarr creates one event channel per game, with `league` `college-football` or `nhl`. **Teamarr's `event_id` must be
+- [ ] Teamarr creates one event channel per game, with the sport's `league` (`college-football`, `nhl`, `nba`, `mens-college-basketball`, `womens-college-basketball`). **Teamarr's `event_id` must be
       ESPN's event id**; if it is not, no game will match a channel and the log will show `candidates: 0`.
-- [ ] The container can reach the internet at `site.api.espn.com` and, for the NHL, `site.web.api.espn.com`. These endpoints
+- [ ] The container can reach the internet at `site.api.espn.com` and, for the NHL (and the NBA, only with `USE_RANKS=1`), `site.web.api.espn.com`. These endpoints
       are undocumented, need no key and may change without notice.
 - [ ] The tool, Dispatcharr and Teamarr share a Docker network. Dispatcharr can fetch `http://<tool>:8787/logo.png` and
       `http://<tool>:8787/slate.ts`.
@@ -81,6 +81,11 @@ Checklist before the first start:
          CHANGER_DISCORD_WEBHOOK: ${CHANGER_DISCORD_WEBHOOK:-}
          DISPATCHARR_URL: http://dispatcharr:9191
          TEAMARR_URL: http://teamarr:9195
+         # PREFERENCE_ORDER: listed_teams,upsets,ranked_teams   # optional; README, "How it decides". "none" = no preferences
+         # LISTED_CONFERENCES: major                              # optional, college football only; README, "Listed conferences"
+         # CONFERENCE_PREFERENCE: prefer_conference               # or prefer_close_game, only_listed
+         # CHANNEL_CHANGES: normal      # leaving for a better game: fewer (stays 900 s, keeps a lopsided listed game early), normal (600 s), more (300 s)
+         # COMMERCIAL_CHANGES: normal   # hopping away in an ad break: never, normal (only after 180 s on the game), more (at once). Halftime hop not affected
        volumes:
          - ./data/ncaaf:/data
          - ./config/listed-teams.txt:/config/listed-teams.txt:ro
@@ -107,10 +112,39 @@ Checklist before the first start:
      #     - ./config/listed-teams-nhl.txt:/config/listed-teams.txt:ro
      #   networks: [iptv]
 
+     # A basketball changer: SPORT is nba, ncaam or ncaaw; one container per sport, each with its own channel, data directory and
+     # team list (config/listed-teams-nba.example.txt, listed-teams-ncaam.example.txt, listed-teams-ncaaw.example.txt).
+     # The numbers are starting guesses: start in dry run and read the log.
+     # changer-ncaam:
+     #   build: .
+     #   container_name: changer-ncaam
+     #   restart: unless-stopped
+     #   user: "1000:1000"
+     #   environment:
+     #     SPORT: ncaam               # or nba, or ncaaw
+     #     DRY_RUN: "1"
+     #     CHANGER_CHANNEL_ID: ""     # its own Dispatcharr channel
+     #     CHANGER_DISPATCHARR_USER: ${CHANGER_DISPATCHARR_USER}
+     #     CHANGER_DISPATCHARR_PASSWORD: ${CHANGER_DISPATCHARR_PASSWORD}
+     #     CHANGER_DISCORD_WEBHOOK: ${CHANGER_DISCORD_WEBHOOK:-}
+     #     DISPATCHARR_URL: http://dispatcharr:9191
+     #     TEAMARR_URL: http://teamarr:9195
+     #     # USE_RANKS: "1"           # nba only: off by default (the closest game); "1" = both teams at playoff seed 6 or better first
+     #   volumes:
+     #     - ./data/ncaam:/data
+     #     - ./config/listed-teams-ncaam.txt:/config/listed-teams.txt:ro
+     #   networks: [iptv]
+
    networks:
      iptv:
        external: true               # rename to the existing Docker network Dispatcharr and Teamarr share
    ```
+
+   **A basketball changer** (`nba`, `ncaam`, `ncaaw`) is one more block of `compose.example.yaml` with `SPORT` set to the
+   sport, its own channel, data directory and team list (`config/listed-teams-nba.example.txt`,
+   `listed-teams-ncaam.example.txt`, `listed-teams-ncaaw.example.txt`). Start it in dry run and read the `cycle` lines as
+   above. Teamarr must have event channels for the league (`nba`, `mens-college-basketball` or `womens-college-basketball`).
+   The basketball numbers are starting guesses; see **Basketball**.
 
 4. Start in **dry-run** (`DRY_RUN: "1"`, as in the example), which decides and logs but never calls Dispatcharr:
 
@@ -164,14 +198,14 @@ Two settings worth knowing:
 
 | Var | Default | Meaning |
 |---|---|---|
-| `USE_RANKS` | `1` | `0`: the AP Top 25 (NCAAF) / playoff spots (NHL) count for nothing: no "ranked" tier, no both-ranked bonus, no upset alert. Listed teams still apply. `PREFERENCE_ORDER=none` implies it |
+| `USE_RANKS` | `1` (NBA: `0`) | `0`: the AP Top 25 (NCAAF, NCAAM, NCAAW) / playoff spots (NHL, NBA) count for nothing: no "ranked" tier, no both-ranked bonus, no upset alert. Listed teams still apply. `PREFERENCE_ORDER=none` implies it. **Unset is `1` for every sport but the NBA, where it is `0`** (the default is the closest game); `USE_RANKS=1` on the NBA makes "both teams at playoff seed 6 or better" the ranked tier. With ranks off and no Poisson model (the NBA by default) the standings are never fetched and no standings client is opened |
 | `DRY_RUN` | `1` | `1`: decide and log only, never call Dispatcharr. `0`: switch for real |
-| `SPORT` | `ncaaf` | `ncaaf` or `nhl`: the sport profile (`sport.py`). Anything else exits with status 2 |
+| `SPORT` | `ncaaf` | `ncaaf`, `nhl`, `nba`, `ncaam` or `ncaaw`: the sport profile (`sport.py`). Anything else exits with status 2 |
 | `PREFERENCE_ORDER` | `listed_teams,ranked_teams,listed_conferences` | Which games come first: a comma list of `listed_teams`, `ranked_teams`, `listed_conferences`, `upsets` (case and spaces ignored). A word left out goes after the given ones in the default order; `upsets` counts only when written. An unknown or repeated word exits with status 2, naming the allowed words. `none` on its own: no preferences at all (every game is "everyone else", no both-ranked bonus, no upset alert); `none` with any other word exits with status 2. `listed_conferences` takes a level only while `LISTED_CONFERENCES` is set (see below). See **How it decides** |
-| `LISTED_CONFERENCES` | empty (off) | College football only. A comma list of conferences whose games you prefer: short names (`ACC`, `Big 12`, `Big Ten`, `SEC`, `Pac-12`, `CUSA`, `MAC`, `Mountain West`, `FBS Independents`, `Sun Belt`, `American`), full names (`Southeastern Conference`), numeric ESPN conference ids (`8`), and `major` (ACC, Big 12, Big Ten and SEC). Case and spaces around commas are ignored; `major,Mountain West` is allowed. An unknown name exits with status 2 and lists what is accepted. The ids were measured on ESPN's scoreboard on 2026-11-22; ESPN does not document them. A flat set: the order of the conferences means nothing. Ignored, with one `conference_config` log line, under `SPORT=nhl` (ESPN's hockey scoreboard has no conference id) and under `PREFERENCE_ORDER=none`; then none of the three conference settings is checked, so a typo in one does not stop start-up |
+| `LISTED_CONFERENCES` | empty (off) | College football only (the college basketball profiles accept it too, but resolve names against the football table: **do not use it with `ncaam` or `ncaaw` yet**; basketball's own table comes later). A comma list of conferences whose games you prefer: short names (`ACC`, `Big 12`, `Big Ten`, `SEC`, `Pac-12`, `CUSA`, `MAC`, `Mountain West`, `FBS Independents`, `Sun Belt`, `American`), full names (`Southeastern Conference`), numeric ESPN conference ids (`8`), and `major` (ACC, Big 12, Big Ten and SEC). Case and spaces around commas are ignored; `major,Mountain West` is allowed. An unknown name exits with status 2 and lists what is accepted. The ids were measured on ESPN's scoreboard on 2026-11-22; ESPN does not document them. A flat set: the order of the conferences means nothing. Ignored, with one `conference_config` log line, under `SPORT=nhl` (ESPN's hockey scoreboard has no conference id) and under `PREFERENCE_ORDER=none`; then none of the three conference settings is checked, so a typo in one does not stop start-up |
 | `CONFERENCE_PREFERENCE` | `prefer_conference` | Read only when conferences are listed: `prefer_conference`, `prefer_close_game` or `only_listed`, see **How it decides**. Anything else exits with status 2 and names the three. Set without `LISTED_CONFERENCES`: ignored, with one `conference_config` log line |
 | `CONFERENCE_HEAD_START` | `0.30` | Read only when conferences are listed; used by `prefer_close_game` only. A number, 0 or more; a negative or non-numeric value exits with status 2. Set without `LISTED_CONFERENCES`: ignored, with one `conference_config` log line |
-| `CHANNEL_CHANGES` | `normal` | How readily the changer leaves a game for a better one: `fewer`, `normal` or `more` (case and spaces ignored; empty is `normal`). It sets the dwell to 900, 600 or 300 s, and under `fewer` a listed team's game is not called decided on win probability alone before the second half (football) or the third period (hockey), and not while its status says halftime or an intermission (in hockey the keep applies again in the second period). Anything else exits with status 2, naming the three. Both sports; in effect under every `PREFERENCE_ORDER`, `none` included. 900 and 300 are guesses, not tested with a viewer watching. See **How it decides** |
+| `CHANNEL_CHANGES` | `normal` | How readily the changer leaves a game for a better one: `fewer`, `normal` or `more` (case and spaces ignored; empty is `normal`). It sets the dwell to 900, 600 or 300 s, and under `fewer` a listed team's game is not called decided on win probability alone before the second half (football), the third period (hockey), the third period (NBA, NCAAW) or the second half (NCAAM), and not while its status says halftime or an intermission (in hockey the keep applies again in the second period). Anything else exits with status 2, naming the three. Both sports; in effect under every `PREFERENCE_ORDER`, `none` included. 900 and 300 are guesses, not tested with a viewer watching. See **How it decides** |
 | `COMMERCIAL_CHANGES` | `normal` | The ad-break hop only: `never`, `normal` or `more` (case and spaces ignored; empty is `normal`). `never`: the changer does not hop away in a commercial break. `normal`: it hops only once it has been on the game 180 s, and only for a break that began after those 180 s (a break that began earlier is never hopped, however long it lasts). `more`: it hops as soon as the other rules allow. The hop at a scheduled stop (halftime, intermission) is not governed and happens under every value. Anything else exits with status 2, naming the three. Both sports; in effect under every `PREFERENCE_ORDER`. The 180 s is a guess, not tested with a viewer watching. See **Break hop** |
 | `TEAM_WEIGHTING` | `1` | **Deprecated; use `PREFERENCE_ORDER=none`.** `0` still behaves as `PREFERENCE_ORDER=none` in this release, and setting the variable to any value writes one `deprecated` log line at start. `TEAM_WEIGHTING=0` together with a `PREFERENCE_ORDER` other than `none` exits with status 2 (the two contradict). It will be removed in a later release |
 | `CHANGER_CHANNEL_ID` | unset | Dispatcharr id of the changer channel. Unset: nothing is switched |
@@ -181,13 +215,13 @@ Two settings worth knowing:
 | `TEAMARR_URL` | `http://teamarr:9195` | Your Teamarr's host and port. `9195` is the port the author's Teamarr listens on; Teamarr's own default is unverified, so set this |
 | `ESPN_BASE` | `https://site.api.espn.com` | |
 | `LISTED_TEAMS_FILE` | `/config/listed-teams.txt` | Exact Teamarr names, one per line, order = priority |
-| `LOG_PATH` | `/data/<sport log_name>` (`cfb-changer.jsonl` for `ncaaf`, `nhl-changer.jsonl` for `nhl`) | JSON lines, also echoed to stdout; empty string = stdout only |
-| `LOGO_PATH` | `/app/<sport logo_file>` (`assets/logo.png`, `assets/logo-nhl.png`) | The file `GET /logo.png` serves |
+| `LOG_PATH` | `/data/<sport log_name>` (`cfb-changer.jsonl` for `ncaaf`, `nhl-changer.jsonl` for `nhl`, `nba-changer.jsonl`, `ncaam-changer.jsonl`, `ncaaw-changer.jsonl`) | JSON lines, also echoed to stdout; empty string = stdout only |
+| `LOGO_PATH` | `/app/<sport logo_file>` (`assets/logo.png`, `assets/logo-nhl.png`, `assets/logo-nba.png`, `assets/logo-ncaam.png`, `assets/logo-ncaaw.png`) | The file `GET /logo.png` serves |
 | `SLATE_PATH` | `/data/slate.png` | Where the slate still is rendered |
 | `CYCLE_S` / `DELAY_S` | `60` / `45` | Cycle length; how old the scoreboard snapshot is that decisions run on, to match the video's lag behind the data |
 | `IDLE_CYCLE_S` | `120` | Sleep between cycles when the last cycle had no candidates (no live game with a channel); `CYCLE_S` otherwise. A `cadence` log line is written when it flips |
 | `STREAM_MEMORY_S` | `21600` | How long a stream that a failover skipped stays at the bottom of the changer channel's list. The stream Dispatcharr last settled on for a game stays first. In-process: a restart forgets |
-| `DOCKET_REFRESH_S` / `RANKINGS_REFRESH_S` | `600` / `21600` | Teamarr refresh; `RANKINGS_REFRESH_S` is the AP poll (NCAAF) or the standings (NHL) refresh |
+| `DOCKET_REFRESH_S` / `RANKINGS_REFRESH_S` | `600` / `21600` | Teamarr refresh; `RANKINGS_REFRESH_S` is the AP poll (NCAAF, NCAAM, NCAAW) or the standings (NHL; NBA with `USE_RANKS=1`) refresh |
 | `FFMPEG_BIN` | `ffmpeg` | ffmpeg binary, used by the break detector (`breaks.py`) and the slate stream (`slate.py`) |
 | `TZ_ET` | `America/New_York` | ESPN's `dates` are Eastern days |
 | `API_BIND` / `API_PORT` | `0.0.0.0` / `8787` | The control API (`api.py`). No authentication: reach it only over the Docker network |
@@ -234,7 +268,7 @@ Each cycle (60 s):
    streams (a stream that failed over recently goes last), and if the channel is running, `POST /proxy/ts/change_stream` so the
    viewer's connection survives. Post to Discord.
 
-**The formula.** All numbers are fields of `Params` in `leverage.py`; the NHL overrides some (see **Two sports**).
+**The formula.** All numbers are fields of `Params` in `leverage.py`; the NHL overrides some (see **Five sports**).
 
 - **Level (`tier` in the log):** a game's level is the first word of `PREFERENCE_ORDER` it qualifies for, and the levels are
   numbered by position in the order. `listed_teams`: a listed team (your file) plays. `ranked_teams`: either side in the AP top
@@ -370,9 +404,9 @@ curl -s -X POST http://changer-ncaaf:8787/pin -H 'Content-Type: application/json
 curl -s -X DELETE http://changer-ncaaf:8787/pin
 ```
 
-## Two sports
+## Five sports
 
-One image, two containers. `sport.py` holds a frozen `Sport` per profile; `SPORT` picks it (`ncaaf` is the default). Every
+One image, one container per sport. `sport.py` holds a frozen `Sport` per profile; `SPORT` picks it (`ncaaf` is the default). Every
 sport-specific number is a `Sport` field or a field of `Sport.params`; the pure leverage functions read the period arithmetic from
 `game.rules`, which the scoreboard parser fills from the profile.
 
@@ -391,6 +425,62 @@ sport-specific number is a `Sport` field or a field of `Sport.params`; the pure 
 | `hop_break_types` | `Timeout`, `End Period`, `End of Half`, `End of Game` | `Stoppage`, `Period End`, `End of Game` |
 | `log_name`, `logo_file` | `cfb-changer.jsonl`, `assets/logo.png` | `nhl-changer.jsonl`, `assets/logo-nhl.png` |
 | `Params` overrides | none | `decided_wp` 0.99, `decided_min_margin` 2, `decided_margin_any` 4, `decided_margin_late` 3, `decided_late_s` 600, `lock_in_margin` 1, `shield_period` 3, `shield_margin` 1, `upset_period` 3, `upset_rank_gap` 6, `top_rank` 8, `both_ranked_rank` 4, `ranked_needs_both`, `hop_after_by_signal` `{score: 45, halftime: 0}`, `wp_model` `poisson` |
+
+### Basketball
+
+The three basketball profiles share one shape. All are `sport.py` values; every number in the second table is a **starting
+guess from the coordinator, to be tuned from the logs**, not a measured result.
+
+| Field | `nba` | `ncaam` | `ncaaw` |
+|---|---|---|---|
+| `title`, `channel_word` | `NBA CHANGER`, `NBA` | `NCAAM CHANGER`, `NCAAM` | `NCAAW CHANGER`, `NCAAW` |
+| `scoreboard_path` | `/apis/site/v2/sports/basketball/nba/scoreboard` | `.../basketball/mens-college-basketball/scoreboard` | `.../basketball/womens-college-basketball/scoreboard` |
+| `scoreboard_params`, `scoreboard_days_back` | `{}`, 1 | `{"groups": "50", "limit": "400"}`, 1 | same as `ncaam` |
+| `rankings_path` | none | `.../mens-college-basketball/rankings` (AP) | `.../womens-college-basketball/rankings` (AP) |
+| `standings_url` | `https://site.web.api.espn.com/apis/v2/sports/basketball/nba/standings` | none | none |
+| `teamarr_league` | `nba` | `mens-college-basketball` | `womens-college-basketball` |
+| `period_s`, `regulation_periods`, `period_label` | 720, 4, `Q` | 1200, 2, `H` | 600, 4, `Q` |
+| `break_status_id`, `break_midgame` | `23`, true (**assumed**) | same | same |
+| `end_plays` | `End Period`, `End Game` | same | same |
+| `hop_break_types` | `Timeout`, `End Period`, `End Game` | same | same |
+| `log_name`, `logo_file` | `nba-changer.jsonl`, `assets/logo-nba.png` | `ncaam-changer.jsonl`, `assets/logo-ncaam.png` | `ncaaw-changer.jsonl`, `assets/logo-ncaaw.png` |
+| `has_conferences` | false | true | true |
+| `use_ranks_default` | **false** | true | true |
+
+| `Params` starting numbers | `nba` | `ncaam` | `ncaaw` |
+|---|---|---|---|
+| `decided_wp` | 0.97 | 0.97 | 0.97 |
+| `decided_margin_any` | 30 | 30 | 30 |
+| `decided_margin_late`, `decided_late_s` | 15, 300 | 15, 300 | 15, 300 |
+| `lock_in_s`, `lock_in_margin` | 120, 5 | 120, 6 | 120, 6 |
+| `shield_period`, `shield_margin`, `shield_late_s` | 4, 5, 300 | 2, 6, 300 | 4, 6, 300 |
+| `upset_period`, `upset_rank_gap` | 3, 6 | 2, 10 | 3, 10 |
+| `top_rank`, `both_ranked_rank`, `ranked_needs_both` | 6, 3, true | 25, 25, false | 25, 25, false |
+| `hop_after_by_signal` | `{halftime: 0}` | same | same |
+| `CHANNEL_CHANGES=fewer` keeps a listed game undecided before period | 3 | 2 | 3 |
+
+What basketball does differently:
+
+- **The shield is the last five minutes.** New `Params.shield_late_s` (0 = off, the period test alone, as football and hockey
+  have it). When above 0 the shield also needs 300 s or less left, or overtime. A men's second half is 20 minutes.
+- **A basket is not a break.** Football's score is followed by a kickoff and an ad; a basket is not. For the three basketball
+  profiles a score change does not arm the break detector. Timeouts (any play type containing "timeout": `OfficialTVTimeOut`,
+  `ShortTimeOut`, `RegularTimeOut`, the NBA's `Full Timeout`), the period change, the end plays and halftime still do.
+- **`CHANNEL_CHANGES=fewer`** keeps a listed team's game undecided before a period that is a profile value (new
+  `Params.fewer_keep_period`: 3, and 2 for `ncaam`, whose second half is period 2). Football and hockey keep 3.
+- **`USE_RANKS` defaults off for the NBA**, so the default there is the closest game. `USE_RANKS=1` turns on "both teams at
+  `playoffSeed` 6 or better" as the ranked tier, read from the NBA standings as hockey's are. With ranks off (and no Poisson
+  model) the NBA changer never requests the standings and opens no client for them.
+- **The note.** The event's first `notes[].headline` (`NBA Cup - Group Play`, `NBA Cup Championship`, `NBA Play-In - East - 7th
+  Place vs 8th Place`, a college tournament's round) is parsed for these three profiles only. It is appended to the Discord switch
+  post in brackets and written as `note` in the pick's log `inputs` (the key is absent when there is none). It is a label: **no
+  rule reads it**.
+- Basketball ESPN supplies a win probability on live games, so the margin fallback and the Poisson model are not used there.
+
+**Unproven:** halftime's status id in basketball (`23` is assumed, as football; it was not seen live); every number in the table
+above; the NBA's play types (one game was sampled); the AP poll and conference ids on the college feeds come from one
+season's samples.
+`LISTED_CONFERENCES` on `ncaam` and `ncaaw` resolves against the football table until the basketball tables are added.
 
 **NHL win probability (Poisson).** ESPN publishes none for hockey (`home_wp` is always absent), so with `wp_model="poisson"` and no
 ESPN figure `closeness` comes from `hockey_leader_wp(margin, seconds_left, lam_per_60)` in `leverage.py`. Each side expects

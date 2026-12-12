@@ -1,0 +1,704 @@
+{
+ "_source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/scoreboard?groups=50&limit=400",
+ "_fetched": "2026-12-12",
+ "_trimmed": "fields the parser reads only",
+ "events": [
+  {
+   "id": "401921601",
+   "name": "Sacramento State Hornets at Boise State Broncos",
+   "shortName": "SAC @ BOIS",
+   "date": "2026-12-12T01:30Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 280.0,
+    "period": 4,
+    "type": {
+     "id": "2",
+     "name": "STATUS_IN_PROGRESS",
+     "state": "in"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "46",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "5-5"
+        },
+        {
+         "type": "home",
+         "summary": "4-2"
+        },
+        {
+         "type": "road",
+         "summary": "0-2"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "68",
+        "abbreviation": "BOIS",
+        "displayName": "Boise State Broncos",
+        "conferenceId": "21"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "53",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "6-4"
+        },
+        {
+         "type": "home",
+         "summary": "3-2"
+        },
+        {
+         "type": "road",
+         "summary": "3-2"
+        },
+        {
+         "type": "vsconf",
+         "summary": "1-1"
+        }
+       ],
+       "team": {
+        "id": "16",
+        "abbreviation": "SAC",
+        "displayName": "Sacramento State Hornets",
+        "conferenceId": "9"
+       }
+      }
+     ],
+     "situation": {
+      "lastPlay": {
+       "id": "401921601122846199",
+       "type": {
+        "text": "OfficialTVTimeOut"
+       },
+       "probability": {
+        "tiePercentage": 0.0,
+        "homeWinPercentage": 0.082,
+        "awayWinPercentage": 0.918
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401917748",
+   "name": "San Diego State Aztecs at Pacific Tigers",
+   "shortName": "SDSU @ PAC",
+   "date": "2026-12-12T02:00Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 518.0,
+    "period": 3,
+    "type": {
+     "id": "2",
+     "name": "STATUS_IN_PROGRESS",
+     "state": "in"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "30",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "4-5"
+        },
+        {
+         "type": "home",
+         "summary": "2-0"
+        },
+        {
+         "type": "road",
+         "summary": "1-4"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "279",
+        "abbreviation": "PAC",
+        "displayName": "Pacific Tigers",
+        "conferenceId": "29"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "31",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "5-6"
+        },
+        {
+         "type": "home",
+         "summary": "4-1"
+        },
+        {
+         "type": "road",
+         "summary": "1-3"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "21",
+        "abbreviation": "SDSU",
+        "displayName": "San Diego State Aztecs",
+        "conferenceId": "21"
+       }
+      }
+     ],
+     "situation": {
+      "lastPlay": {
+       "id": "401917748122846250",
+       "type": {
+        "text": "LayUpShot"
+       },
+       "probability": {
+        "tiePercentage": 0.0,
+        "homeWinPercentage": 0.275,
+        "awayWinPercentage": 0.725
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401927519",
+   "name": "Southern Miss Lady Eagles at Fresno State Bulldogs",
+   "shortName": "USM @ FRES",
+   "date": "2026-12-12T02:30Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 33.0,
+    "period": 1,
+    "type": {
+     "id": "2",
+     "name": "STATUS_IN_PROGRESS",
+     "state": "in"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "13",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-1"
+        },
+        {
+         "type": "home",
+         "summary": "4-0"
+        },
+        {
+         "type": "road",
+         "summary": "2-1"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "278",
+        "abbreviation": "FRES",
+        "displayName": "Fresno State Bulldogs",
+        "conferenceId": "21"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "21",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "9-2"
+        },
+        {
+         "type": "home",
+         "summary": "6-1"
+        },
+        {
+         "type": "road",
+         "summary": "1-1"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "2572",
+        "abbreviation": "USM",
+        "displayName": "Southern Miss Lady Eagles",
+        "conferenceId": "27"
+       }
+      }
+     ],
+     "situation": {
+      "lastPlay": {
+       "id": "401927519122846253",
+       "type": {
+        "text": "PersonalFoul"
+       },
+       "probability": {
+        "tiePercentage": 0.0,
+        "homeWinPercentage": 0.492,
+        "awayWinPercentage": 0.508
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401921855",
+   "name": "Michigan Wolverines at Maryland Terrapins",
+   "shortName": "MICH @ MD",
+   "date": "2026-12-12T00:00Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "51",
+       "curatedRank": {
+        "current": 16
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-3"
+        },
+        {
+         "type": "home",
+         "summary": "7-1"
+        },
+        {
+         "type": "road",
+         "summary": "1-0"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-1"
+        }
+       ],
+       "team": {
+        "id": "120",
+        "abbreviation": "MD",
+        "displayName": "Maryland Terrapins",
+        "conferenceId": "7"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "93",
+       "curatedRank": {
+        "current": 2
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "11-0"
+        },
+        {
+         "type": "home",
+         "summary": "5-0"
+        },
+        {
+         "type": "road",
+         "summary": "3-0"
+        },
+        {
+         "type": "vsconf",
+         "summary": "1-0"
+        }
+       ],
+       "team": {
+        "id": "130",
+        "abbreviation": "MICH",
+        "displayName": "Michigan Wolverines",
+        "conferenceId": "7"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401913839",
+   "name": "Houston Cougars at Rice Owls",
+   "shortName": "HOU @ RICE",
+   "date": "2026-12-11T17:15Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "75",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "10-1"
+        },
+        {
+         "type": "home",
+         "summary": "7-1"
+        },
+        {
+         "type": "road",
+         "summary": "2-0"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "242",
+        "abbreviation": "RICE",
+        "displayName": "Rice Owls",
+        "conferenceId": "62"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "44",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "9-3"
+        },
+        {
+         "type": "home",
+         "summary": "7-1"
+        },
+        {
+         "type": "road",
+         "summary": "1-1"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "248",
+        "abbreviation": "HOU",
+        "displayName": "Houston Cougars",
+        "conferenceId": "8"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401923420",
+   "name": "South Carolina State Lady Bulldogs at Mississippi Valley State Devilettes",
+   "shortName": "SCST @ MVSU",
+   "date": "2026-12-11T18:00Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 5,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "65",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "0-11"
+        },
+        {
+         "type": "home",
+         "summary": "0-3"
+        },
+        {
+         "type": "road",
+         "summary": "0-8"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "2400",
+        "abbreviation": "MVSU",
+        "displayName": "Mississippi Valley State Devilettes",
+        "conferenceId": "26"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "69",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "5-7"
+        },
+        {
+         "type": "home",
+         "summary": "3-2"
+        },
+        {
+         "type": "road",
+         "summary": "2-4"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "2569",
+        "abbreviation": "SCST",
+        "displayName": "South Carolina State Lady Bulldogs",
+        "conferenceId": "16"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401918559",
+   "name": "Jackson State Lady Tigers at Northwestern State Lady Demons",
+   "shortName": "JKST @ NWST",
+   "date": "2026-12-11T18:00Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "69",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "5-6"
+        },
+        {
+         "type": "home",
+         "summary": "5-1"
+        },
+        {
+         "type": "road",
+         "summary": "0-5"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-1"
+        }
+       ],
+       "team": {
+        "id": "2466",
+        "abbreviation": "NWST",
+        "displayName": "Northwestern State Lady Demons",
+        "conferenceId": "25"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "50",
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "2-6"
+        },
+        {
+         "type": "home",
+         "summary": "1-0"
+        },
+        {
+         "type": "road",
+         "summary": "1-6"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "team": {
+        "id": "2296",
+        "abbreviation": "JKST",
+        "displayName": "Jackson State Lady Tigers",
+        "conferenceId": "26"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

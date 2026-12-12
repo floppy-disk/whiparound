@@ -4,7 +4,7 @@ ESPN's site API is public, needs no key, and is **undocumented**. Nothing here i
 drop one, or change what a status id means without notice. This file lists exactly what the parser takes
 (`src/whiparound/espn.py`, `src/whiparound/standings.py`) and what each value becomes, so a change on ESPN's side can be
 traced to one line. Anything not listed is ignored. Sample responses the tests parse are in `tests/fixtures/`
-(`scoreboard.json`, `standings.json`).
+(`scoreboard.json`, `standings.json`; basketball: `basketball/`).
 
 Each call is a plain `GET`, no authentication, one connection at a time, connect timeout 5 s, read timeout 10 s.
 Errors (network, non-200, not JSON) are logged as `espn_error` and the cycle keeps the previous decision.
@@ -17,6 +17,12 @@ Errors (network, non-200, not JSON) are logged as `espn_error` and the cycle kee
 | NCAAF rankings | `/apis/site/v2/sports/football/college-football/rankings` | none | every `RANKINGS_REFRESH_S` (6 h) |
 | NHL scoreboard | `/apis/site/v2/sports/hockey/nhl/scoreboard` | `dates=YYYYMMDD` | every cycle |
 | NHL standings | `https://site.web.api.espn.com/apis/v2/sports/hockey/nhl/standings` (**a different host**) | none | every `RANKINGS_REFRESH_S` |
+| NBA scoreboard | `/apis/site/v2/sports/basketball/nba/scoreboard` | `dates=YYYYMMDD` | every cycle |
+| NBA standings | `https://site.web.api.espn.com/apis/v2/sports/basketball/nba/standings` (second host) | none | every `RANKINGS_REFRESH_S`, **only with `USE_RANKS=1`** (the NBA default makes no standings call) |
+| NCAAM scoreboard | `/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard` | `groups=50`, `limit=400`, `dates=YYYYMMDD` | every cycle |
+| NCAAM rankings | `/apis/site/v2/sports/basketball/mens-college-basketball/rankings` | none | every `RANKINGS_REFRESH_S` |
+| NCAAW scoreboard | `/apis/site/v2/sports/basketball/womens-college-basketball/scoreboard` | `groups=50`, `limit=400`, `dates=YYYYMMDD` | every cycle |
+| NCAAW rankings | `/apis/site/v2/sports/basketball/womens-college-basketball/rankings` | none | every `RANKINGS_REFRESH_S` |
 
 `dates` is an Eastern-time day (`TZ_ET`, default `America/New_York`). **One day per GET**: a range
 (`YYYYMMDD-YYYYMMDD`) answered HTTP 400 on the NHL scoreboard (measured 2026-11-03). For the NHL, where games that start
@@ -49,15 +55,28 @@ Events missing either a `competitors[].homeAway == "home"` or `"away"` entry are
 | `competitions[0].situation.lastPlay.id` | `last_play_id` | play freshness for the break hop: a change means a new play |
 | `competitions[0].situation.lastPlay.type.text` | `last_play_type` | break signals (`End Period`, `End of Half`, `End of Game`, any text containing `Timeout`; NHL: `Period End`, `End of Game`) and the hop's break plays |
 | `competitions[0].situation.possession` | `possession` | parsed and kept, not used by any rule |
+| `competitions[0].notes[]`, the first `headline` that is a non-empty string | `note` (`None` if none) | **basketball profiles only** (`PeriodRules.read_notes`): appended to the Discord switch post in brackets and written as `note` in the pick's `inputs`. A label, no rule reads it. Samples: `NBA Cup - Group Play`, `NBA Cup - Quarterfinals`, `NBA Cup Championship`, `NBA Play-In - East - 7th Place vs 8th Place`, `OVC Championship - Final`, `Women's NIT - 1st Round` |
 
 **Missing win probability.** ESPN sometimes omits `lastPlay.probability` for minutes at a time. For an in-play game with
 no value, the last one seen is carried forward (`wp_carried: true` in the log) for up to 15 minutes, and only while the
 score and period are unchanged; any change drops it (`carry_wp`).
 
-**Status ids.** Only two ids are interpreted, both as "a scheduled stop where the viewer loses nothing by switching":
-`23` for the NCAAF profile and `22` for the NHL profile (`Sport.break_status_id`). Other ids are carried but not read.
+**Status ids.** Only these ids are interpreted, as "a scheduled stop where the viewer loses nothing by switching":
+`23` for the NCAAF and the three basketball profiles and `22` for the NHL profile (`Sport.break_status_id`). Other ids are
+carried but not read.
 
-## Rankings: `rankings[]` (NCAAF)
+**Basketball (measured 2026-12-12 from samples in `tests/fixtures/basketball/`).** Clocks: NBA 4 x 720 s, men's college
+2 x 1200 s, women's college 4 x 600 s. Win probability (`lastPlay.probability.homeWinPercentage`) was present on every live game
+sampled; `secondsLeft` is not in it, so the period arithmetic supplies seconds left. Status type ids seen: 1 scheduled, 2 in
+progress, 3 final, 22 end of period (women's, between quarters; it is **not** the scheduled stop in basketball). **Halftime was not
+seen live in basketball: `23` is assumed, as football.** Play types: college `OfficialTVTimeOut`, `ShortTimeOut`,
+`RegularTimeOut`, `End Period`, `End Game`, `JumpShot`, `MadeFreeThrow`, `PersonalFoul`, `Substitution`; NBA `Full Timeout`,
+`End Period`, `Jump Shot`, `Free Throw - 1 of 2`, `Substitution` (**one NBA game sampled**). The NBA scoreboard has no `curatedRank`
+and no `team.conferenceId`; the college ones have both, and `records[]` with a `total`. A score change is not a break signal in
+basketball (`Sport.score_is_break_signal`). The NBA standings sample has `playoffSeed` 1 to 15 per conference and no `gamesPlayed`,
+so the scoring rate is `None`.
+
+## Rankings: `rankings[]` (NCAAF, NCAAM, NCAAW)
 
 | ESPN field | Becomes |
 |---|---|
@@ -67,7 +86,7 @@ score and period are unchanged; any change drops it (`carry_wp`).
 
 A team not in the map falls back to the scoreboard's `curatedRank.current`, then to 99 (unranked).
 
-## Standings: `children[].standings.entries[]` (NHL)
+## Standings: `children[].standings.entries[]` (NHL, and the NBA with `USE_RANKS=1`)
 
 | ESPN field | Becomes |
 |---|---|

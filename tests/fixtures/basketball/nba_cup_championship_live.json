@@ -1,0 +1,76 @@
+{
+ "_source": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261211",
+ "_fetched": "2026-12-12",
+ "_trimmed": "fields the parser reads only",
+ "events": [
+  {
+   "id": "401909456",
+   "name": "San Antonio Spurs at Boston Celtics",
+   "shortName": "SA VS BOS",
+   "date": "2026-12-12T01:00Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "clock": 3.5,
+    "period": 3,
+    "type": {
+     "id": "2",
+     "name": "STATUS_IN_PROGRESS",
+     "state": "in"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "39",
+      "abbreviation": "CC"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "NBA Cup Championship"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "71",
+       "records": [],
+       "team": {
+        "id": "2",
+        "abbreviation": "BOS",
+        "displayName": "Boston Celtics"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "59",
+       "records": [],
+       "team": {
+        "id": "24",
+        "abbreviation": "SA",
+        "displayName": "San Antonio Spurs"
+       }
+      }
+     ],
+     "situation": {
+      "lastPlay": {
+       "id": "401909456497",
+       "type": {
+        "text": "Substitution"
+       },
+       "probability": {
+        "tiePercentage": 0.0,
+        "homeWinPercentage": 0.934,
+        "awayWinPercentage": 0.06599999999999995
+       }
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

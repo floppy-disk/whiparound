@@ -1,0 +1,185 @@
+{
+ "rankings": [
+  {
+   "type": "ap",
+   "name": "AP Top 25",
+   "ranks": [
+    {
+     "current": 1,
+     "team": {
+      "id": "2579",
+      "abbreviation": "SC"
+     }
+    },
+    {
+     "current": 2,
+     "team": {
+      "id": "130",
+      "abbreviation": "MICH"
+     }
+    },
+    {
+     "current": 3,
+     "team": {
+      "id": "251",
+      "abbreviation": "TEX"
+     }
+    },
+    {
+     "current": 4,
+     "team": {
+      "id": "30",
+      "abbreviation": "USC"
+     }
+    },
+    {
+     "current": 5,
+     "team": {
+      "id": "97",
+      "abbreviation": "LOU"
+     }
+    },
+    {
+     "current": 6,
+     "team": {
+      "id": "41",
+      "abbreviation": "CONN"
+     }
+    },
+    {
+     "current": 7,
+     "team": {
+      "id": "99",
+      "abbreviation": "LSU"
+     }
+    },
+    {
+     "current": 8,
+     "team": {
+      "id": "2294",
+      "abbreviation": "IOWA"
+     }
+    },
+    {
+     "current": 9,
+     "team": {
+      "id": "87",
+      "abbreviation": "ND"
+     }
+    },
+    {
+     "current": 10,
+     "team": {
+      "id": "26",
+      "abbreviation": "UCLA"
+     }
+    },
+    {
+     "current": 11,
+     "team": {
+      "id": "96",
+      "abbreviation": "UK"
+     }
+    },
+    {
+     "current": 12,
+     "team": {
+      "id": "2628",
+      "abbreviation": "TCU"
+     }
+    },
+    {
+     "current": 13,
+     "team": {
+      "id": "238",
+      "abbreviation": "VAN"
+     }
+    },
+    {
+     "current": 14,
+     "team": {
+      "id": "135",
+      "abbreviation": "MINN"
+     }
+    },
+    {
+     "current": 15,
+     "team": {
+      "id": "150",
+      "abbreviation": "DUKE"
+     }
+    },
+    {
+     "current": 16,
+     "team": {
+      "id": "264",
+      "abbreviation": "WASH"
+     }
+    },
+    {
+     "current": 16,
+     "team": {
+      "id": "120",
+      "abbreviation": "MD"
+     }
+    },
+    {
+     "current": 18,
+     "team": {
+      "id": "194",
+      "abbreviation": "OSU"
+     }
+    },
+    {
+     "current": 19,
+     "team": {
+      "id": "356",
+      "abbreviation": "ILL"
+     }
+    },
+    {
+     "current": 20,
+     "team": {
+      "id": "145",
+      "abbreviation": "MISS"
+     }
+    },
+    {
+     "current": 21,
+     "team": {
+      "id": "201",
+      "abbreviation": "OU"
+     }
+    },
+    {
+     "current": 22,
+     "team": {
+      "id": "277",
+      "abbreviation": "WVU"
+     }
+    },
+    {
+     "current": 23,
+     "team": {
+      "id": "259",
+      "abbreviation": "VT"
+     }
+    },
+    {
+     "current": 24,
+     "team": {
+      "id": "239",
+      "abbreviation": "BAY"
+     }
+    },
+    {
+     "current": 25,
+     "team": {
+      "id": "158",
+      "abbreviation": "NEB"
+     }
+    }
+   ]
+  }
+ ]
+}

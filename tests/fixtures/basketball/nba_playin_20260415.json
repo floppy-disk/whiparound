@@ -1,0 +1,171 @@
+{
+ "_source": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20260415",
+ "_fetched": "2026-12-12",
+ "_trimmed": "fields the parser reads only",
+ "events": [
+  {
+   "id": "401866757",
+   "name": "Orlando Magic at Philadelphia 76ers",
+   "shortName": "ORL @ PHI",
+   "date": "2026-04-15T23:30Z",
+   "season": {
+    "year": 2026,
+    "type": 5,
+    "slug": "play-in-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [
+      {
+       "headline": "NBA Play-In - East - 7th Place vs 8th Place"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "109",
+       "records": [
+        {
+         "type": "total",
+         "summary": "45-37"
+        },
+        {
+         "type": "home",
+         "summary": "23-18"
+        },
+        {
+         "type": "road",
+         "summary": "22-19"
+        }
+       ],
+       "team": {
+        "id": "20",
+        "abbreviation": "PHI",
+        "displayName": "Philadelphia 76ers"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "97",
+       "records": [
+        {
+         "type": "total",
+         "summary": "45-37"
+        },
+        {
+         "type": "home",
+         "summary": "25-15"
+        },
+        {
+         "type": "road",
+         "summary": "19-20"
+        }
+       ],
+       "team": {
+        "id": "19",
+        "abbreviation": "ORL",
+        "displayName": "Orlando Magic"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401866756",
+   "name": "Golden State Warriors at LA Clippers",
+   "shortName": "GS @ LAC",
+   "date": "2026-04-16T02:00Z",
+   "season": {
+    "year": 2026,
+    "type": 5,
+    "slug": "play-in-season"
+   },
+   "status": {
+    "clock": 0.0,
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post"
+    }
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [
+      {
+       "headline": "NBA Play-In - West - 9th Place vs 10th Place"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "121",
+       "records": [
+        {
+         "type": "total",
+         "summary": "42-40"
+        },
+        {
+         "type": "home",
+         "summary": "23-18"
+        },
+        {
+         "type": "road",
+         "summary": "19-22"
+        }
+       ],
+       "team": {
+        "id": "12",
+        "abbreviation": "LAC",
+        "displayName": "LA Clippers"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "126",
+       "records": [
+        {
+         "type": "total",
+         "summary": "37-45"
+        },
+        {
+         "type": "home",
+         "summary": "22-19"
+        },
+        {
+         "type": "road",
+         "summary": "15-26"
+        }
+       ],
+       "team": {
+        "id": "9",
+        "abbreviation": "GS",
+        "displayName": "Golden State Warriors"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
