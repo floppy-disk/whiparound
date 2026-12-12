@@ -235,6 +235,18 @@ Log events (`start` names the `sport` and the `preference_order`; `rankings` car
 `docket_error`, `dispatcharr_error`, `discord_error`, `config_error`, `cycle_error`, `api_error`, plus `stop`. No URLs and no
 secrets by design (`redact()` on every line; clients never return URL fields).
 
+## Upgrading from 0.2.0 (unreleased, on `dev`)
+
+- **College football and hockey decide exactly as in 0.2.0** for every configuration 0.2.0 accepts. Three things differ at
+  start-up and in the log: `LISTED_CONFERENCES` now accepts `;` groups (0.2.0 exited with status 2); the words `ncaa_tournament`
+  and `conference_finals` in `PREFERENCE_ORDER` are accepted and ignored with one `preference_words_ignored` line (0.2.0 exited
+  with status 2); and the `conference_config` log line gains a `groups` key.
+- The `start` log line's `params` gain six keys for every sport (`shield_late_s`, `fewer_keep_period`, `conference_groups`,
+  `march`, `tournament_upsets`, `tournament_upset_seed_gap`), each at a value that means "as before" where the sport does not
+  use it.
+- New: `SPORT=nba`, `ncaam` and `ncaaw`, `TOURNAMENT_UPSETS`, `midmajor` and conference aliases for basketball. See **Five
+  sports**. Nothing needs changing in an existing football or hockey container.
+
 ## Upgrading from 0.1.0
 
 - New optional settings: `PREFERENCE_ORDER`, `LISTED_CONFERENCES`, `CONFERENCE_PREFERENCE` and `CONFERENCE_HEAD_START` (see
@@ -316,7 +328,7 @@ Each cycle (60 s):
 Every `cycle` log line prints the inputs (`pick.inputs`: margin, period, clock, win probability and its source, ranks,
 conference ids and records, `listed_conference_teams`).
 
-**Leaving a game: `CHANNEL_CHANGES` and `COMMERCIAL_CHANGES`.** Two independent settings, read once at start, in both sports and
+**Leaving a game: `CHANNEL_CHANGES` and `COMMERCIAL_CHANGES`.** Two independent settings, read once at start, in every sport and
 under every `PREFERENCE_ORDER`. They change how long the changer stays and when it will hop. `COMMERCIAL_CHANGES`, and
 `CHANNEL_CHANGES` other than `fewer`, do not change which game ranks first; `fewer` does for a listed team's lopsided game before
 period 3, which keeps its listed level instead of dropping to the bottom one.
@@ -432,7 +444,7 @@ sport-specific number is a `Sport` field or a field of `Sport.params`; the pure 
 ### Basketball
 
 The three basketball profiles share one shape. All are `sport.py` values; every number in the second table is a **starting
-guess from the coordinator, to be tuned from the logs**, not a measured result.
+guess, to be tuned from the logs**, not a measured result.
 
 | Field | `nba` | `ncaam` | `ncaaw` |
 |---|---|---|---|
@@ -478,7 +490,7 @@ What basketball does differently:
   Place vs 8th Place`, a college tournament's round) is parsed for these three profiles only. It is appended to the Discord switch
   post in brackets and written as `note` in the pick's log `inputs` (the key is absent when there is none). It is a label: **no
   rule reads it**.
-- Basketball ESPN supplies a win probability on live games, so the margin fallback and the Poisson model are not used there.
+- For basketball, ESPN supplies a win probability on live games, so the margin fallback and the Poisson model are not used there.
 
 ### March
 
@@ -486,12 +498,12 @@ Only `ncaam` and `ncaaw` (profile flag `march`; `tournament_id` 22). For every o
 level numbering is unchanged, and the two words `ncaa_tournament` and `conference_finals` are accepted in `PREFERENCE_ORDER` but
 ignored, with one `preference_words_ignored` line at start. **Unproven: no live March game has been seen.** The tournament id 22,
 `post-season`, the `TRNMNT` type and the round wording ("... - Final", "... - 1st Round") come from one season's finished-game
-samples, and the NCAA Tournament's seed in `curatedRank` likewise; every rule below is the brief's, not a measurement.
+samples, and the NCAA Tournament's seed in `curatedRank` likewise; every rule below is a design choice, not a measurement.
 
-- **Parsed** (`espn.py`): `Game.conference_final` is true for a `TRNMNT` event in the `regular-season` whose note's round (the text after
-  the last " - ") is exactly `Final` and whose two teams carry the same non-empty `conferenceId` (that last test keeps a
-  December event's final out). `Game.ncaa_tournament` is true for `post-season` and `tournamentId` 22 (the Women's NIT is 37 and is
-  not the tournament). In a tournament game `curatedRank.current` is the **seed**: `Side.seed` holds it (1-16) and `Side.rank` is 99.
+- **Parsed** (`espn.py`): `Game.conference_final` is true for a `TRNMNT` event in the `regular-season`, dated in February or
+  March, with a note whose round (the text after the last " - ") is a final (the exact words are under **Conference finals**
+  below) and whose two teams carry the same non-empty `conferenceId`. `Game.ncaa_tournament` is true for `post-season` and
+  `tournamentId` 22 (the men's NIT is 21 and the Women's NIT 37 in the 2026 samples; neither is the tournament). In a tournament game `curatedRank.current` is the **seed**: `Side.seed` holds it (1-16) and `Side.rank` is 99.
 - **Levels.** The default order for these two profiles is `listed_teams, ncaa_tournament, conference_finals, ranked_teams,
   listed_conferences`; a word left out is appended in that order. `conference_finals`: an undecided conference final comes after a
   listed team's game and before everything else (earlier rounds get no rule). `ncaa_tournament`: every undecided NCAA Tournament
@@ -516,8 +528,8 @@ samples, and the NCAA Tournament's seed in `curatedRank` likewise; every rule be
   the AP poll still applies to such a game as to any other.
 - The pick's log `inputs` carry `home_seed` and `away_seed` for tournament games (absent otherwise).
 
-**Unproven:** halftime's status id in basketball (`23` is assumed, as football; it was not seen live); what `curatedRank` holds in a
-men's NIT game (nobody has seen one; the women's sample has none, and it is not read there); every number in the table
+**Unproven:** halftime's status id in basketball (`23` is assumed, as football; it was not seen live); what `curatedRank` holds in an
+NIT game beyond one season (99 in the sixteen men's and two women's NIT games sampled from March 2026; it is not read there either way); every number in the table
 above; the NBA's play types (one game was sampled); the AP poll and conference ids on the college feeds come from one
 season's samples.
 
@@ -547,9 +559,9 @@ previous value stays when nothing has been played, default 3.0). Tier RANKED nee
 (`ranked_needs_both`; NCAAF: either side). The both-ranked bonus needs both at `both_ranked_rank` (4). The `rankings` log line
 carries `source`, `ranked` (teams with seed at most `top_rank`) and `goals_per_60`.
 
-**`PREFERENCE_ORDER=none`** (both sports). `listed_index` is `len(listed)` for every channel and every team's rank reads 99, so
+**`PREFERENCE_ORDER=none`** (every sport). `listed_index` is `len(listed)` for every channel and every team's rank reads 99, so
 every game is level "other" (number 2, as before) with no both-ranked bonus and no upset alert, and the late-close shield
-protects any close, undecided late game (not only listed or ranked ones). The standings are still fetched, for lambda. Every
+protects any close, undecided late game (not only listed or ranked ones). The NHL's standings are still fetched, for lambda (the NBA's are not: nothing would read them). Every
 `cycle` line carries `team_weighting`, `false` for this setting. The old name for it, `TEAM_WEIGHTING=0`, is deprecated: it still
 does the same and writes a `deprecated` log line at start.
 
@@ -561,7 +573,7 @@ clock, and keeps 15 minutes of black/silence events; it restarts with 5 to 60 s 
 changer channel's own output only while a viewer is watching, so it never keeps the channel running by itself.
 `break_state(events, now, BreakParams)` is the pure rule: in a break when a black of at least 1.0 s ended within the last 45 s, or
 when at least 2 events in the last 75 s have consecutive start gaps of 20 to 40 s (ad boundaries are about 30 s apart); the break
-ends after 60 s with no event. ESPN side: `is_break_signal(prev, cur)` names a score change, period change, halftime, timeout or
+ends after 60 s with no event. ESPN side: `is_break_signal(prev, cur)` names a score change (not for the basketball profiles), period change, halftime, timeout or
 end-of-period play, and `ArmedWindow` remembers it for 120 s; a signal arms the video detector and never declares a break itself.
 The detector logs `detector_start`, `detector_exit`, `detector_restart`; its `in_break` feeds the break hop below. The stream URL
 and ffmpeg's stderr are never logged, only counts. These thresholds were tuned on one provider's feeds in October 2026.
@@ -655,7 +667,9 @@ tested against a local ffmpeg; it has **not been tested as a fallback stream in 
 
 ## Limitations
 
-- One changer channel per container: run two containers for two sports.
+- One changer channel per container: run one container per sport.
+- The three basketball profiles have not yet run against a live game, and no March game has been seen live: see **Five sports**,
+  "Unproven". Start them with `DRY_RUN=1` and read a night's log first.
 - No persistence across restarts: the current pick, dwell timers, pins and stream memory are forgotten.
 - ESPN only, and only its undocumented endpoints; there is no fallback if they change. Whether ESPN tolerates one more client
   polling every 20 to 60 seconds is unknown (no terms of service were reviewed); treat it as a risk.
